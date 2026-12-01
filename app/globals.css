@@ -2435,3 +2435,8 @@ html[data-text-size="xl"] { font-size: 125%; }
 .ud-points { margin: 0 0 20px; padding-left: 1.2em; color: #334155; line-height: 1.75; }
 @media (max-width: 820px) { .ud-row { grid-template-columns: 1fr; gap: 20px; } .ud-text h2 { font-size: 1.6rem; } }
 @media (prefers-reduced-motion: reduce) { .ud-shot img { transition: none; } .ud-shot:hover img { transform: none; } }
+
+/* หน้าแพทย์: FAQ "ตรวจที่ไหน" และบรรทัดโรงพยาบาลบนการ์ดหน้าแรก */
+.profile-faq { margin-top: 24px; }
+.doctor-also { font-size: 0.95rem; color: #334155; }
+.doctor-also a { color: #0f766e; font-weight: 600; }

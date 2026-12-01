@@ -14,8 +14,16 @@
 - เว็บไซต์: https://www.sahawanclinic.clinic
 
 ## ทีมแพทย์
-- นพ. สหรัฐ อังศุมาศ — ประสาทแพทย์ (อายุรกรรมโรคระบบประสาท) เชี่ยวชาญปวดศีรษะ ไมเกรน เวียนศีรษะ โรคลมชัก โรคพาร์กินสัน และภาวะสมองเสื่อม — ประวัติ คุณวุฒิ และผลงานวิชาการ: https://www.sahawanclinic.clinic/doctors/saharat-aungsumart
+- นพ. สหรัฐ อังศุมาศ — ประสาทแพทย์ (อายุรศาสตร์ประสาทวิทยา) เชี่ยวชาญโรคปลอกประสาทเสื่อมแข็ง (MS) NMOSD ภูมิคุ้มกันของระบบประสาท ไมเกรนและปวดศีรษะ โรคทางระบบประสาทที่ทำงานผิดปกติ (FND) เวียนศีรษะ โรคลมชัก และโรคหลอดเลือดสมอง — แพทยศาสตรบัณฑิตเกียรตินิยม Ph.D. 2 สาขา (มหาวิทยาลัยมหิดล) · ใบอนุญาตประกอบวิชาชีพเวชกรรม ว.39183 · ORCID 0000-0002-8183-348X — ประวัติ คุณวุฒิ และผลงานวิชาการ: https://www.sahawanclinic.clinic/doctors/saharat-aungsumart
 - พญ. วรรณวรา อังศุมาศ — กุมารแพทย์ ดูแลสุขภาพเด็กทั่วไป พัฒนาการ และวัคซีน — คลินิกเด็ก: https://www.sahawanclinic.clinic/pediatric
+
+## นพ. สหรัฐ อังศุมาศ ออกตรวจที่ไหน
+นพ. สหรัฐ อังศุมาศ ประสาทแพทย์ ออกตรวจ 2 แห่ง:
+1. สหวรรณคลินิก นนทบุรี — คลินิกระบบประสาท วันพุธและวันศุกร์ 17:00–20:00 น. · นัดผ่าน LINE https://lin.ee/7Y8onWN หรือโทร 065-480-8771
+2. โรงพยาบาลแพทย์รังสิต (PatRangsit Hospital) ปทุมธานี — แผนกอายุรกรรมระบบประสาท ทั้งโรงพยาบาลแพทย์รังสิตและโรงพยาบาลแพทย์รังสิต 2 · 733 345,359 ถนนพหลโยธิน ตำบลคูคต อำเภอลำลูกกา จังหวัดปทุมธานี 12130 · Call Center 02-998-9999 · LINE @patrangsit
+   - ดูวันออกตรวจและจองคิวที่โรงพยาบาล: https://www.patrangsit.com/doctors/dr-saharat-aungsumart
+   - แผนกอายุรกรรมระบบประสาท: https://www.patrangsit.com/services/our-service-detail/Neurology
+ตารางออกตรวจที่โรงพยาบาลเปลี่ยนได้ ให้ยึดตามหน้าเว็บของโรงพยาบาล
 
 ## บริการ
 - คลินิกเด็ก (กุมารเวช): ไข้ ไอ ท้องเสีย วัคซีน การเจริญเติบโตและพัฒนาการเด็ก
@@ -36,6 +44,7 @@ Sahawan Clinic (สหวรรณคลินิก) is a pediatric and neurolo
 - Pediatric clinic: Monday and Saturday 17:00–20:00
 - English home page: https://www.sahawanclinic.clinic/en
 - Dr. Saharat Aungsumart — qualifications and publications (MS, NMOSD): https://www.sahawanclinic.clinic/en/doctors/saharat-aungsumart
+- Dr. Saharat Aungsumart also sees patients at the Neurology Clinic of PatRangsit Hospital (โรงพยาบาลแพทย์รังสิต and โรงพยาบาลแพทย์รังสิต 2), Phahonyothin Road, Khu Khot, Lam Luk Ka, Pathum Thani 12130. Call center +66 2 998 9999. Schedule and booking: https://www.patrangsit.com/doctors/dr-saharat-aungsumart
 
 ## ความรู้เรื่องอาการทางระบบประสาท (อธิบายโดย นพ. สหรัฐ อังศุมาศ ประสาทแพทย์)
 แต่ละหน้ามีวิดีโอของแพทย์ คำอธิบาย และอาการที่ควรรีบพบแพทย์ — เพื่อความเข้าใจเบื้องต้น ไม่ใช่การวินิจฉัย
@@ -51,6 +60,14 @@ Sahawan Clinic (สหวรรณคลินิก) is a pediatric and neurolo
 - เหม่อลอย เกร็งกระตุก ใช่ลมชักไหม: https://www.sahawanclinic.clinic/symptoms/seizure
 - กล้ามเนื้อกระตุก ใช่โรคกล้ามเนื้ออ่อนแรงไหม: https://www.sahawanclinic.clinic/symptoms/twitching
 - ลุกแล้วหน้ามืด ใจสั่น วูบ: https://www.sahawanclinic.clinic/symptoms/faint
+
+## เข้าใจโรคด้วยภาพสามมิติ (โดย นพ. สหรัฐ อังศุมาศ ประสาทแพทย์ · ใช้ฟรีในเบราว์เซอร์)
+- หน้ารวม: ไมเกรน · เวียนบ้านหมุน · MS · NMOSD · สมองพื้นฐาน — https://www.sahawanclinic.clinic/understand
+- ไมเกรน เกิดอะไรขึ้นในสมอง: ระยะบอกเหตุ ออร่า (cortical spreading depolarization) ระบบไทรเจมินัลและ CGRP ระยะฟื้นตัว และตำแหน่งออกฤทธิ์ของยาแต่ละกลุ่ม — https://www.sahawanclinic.clinic/learn/migraine-3d
+- เวียนบ้านหมุนจากหินปูนในหู (BPPV): ตะกอนไหลตามแรงโน้มถ่วงระหว่างทำท่า Epley (ท่อด้านหลัง) Gufoni และ BBQ roll (ท่อด้านข้าง) พร้อมข้อควรระวัง — https://www.sahawanclinic.clinic/learn/bppv-3d
+- สมองสามมิติ: กลีบสมอง โครงสร้างด้านใน ทางเดินประสาท ตำแหน่งรอยโรค MS และ NMOSD — https://www.sahawanclinic.clinic/learn/brain-3d
+- เกณฑ์วินิจฉัย MS ตาม McDonald 2024 ทีละข้อ (5 ตำแหน่งรวมเส้นประสาทตา, CVS, PRL, kFLC) — https://www.sahawanclinic.clinic/learn/brain-3d#mcd
+- เกณฑ์วินิจฉัย NMOSD ปี 2015 (IPND) ทีละข้อ (อาการหลัก 6 แบบ, AQP4-IgG บวก/ไม่บวก) — https://www.sahawanclinic.clinic/learn/brain-3d#nmc
 
 ## MS · NMOSD ดูแลตัวเองได้ รู้สิทธิไม่ให้ขาด
 คู่มือสั้นสำหรับผู้ป่วยโรคปลอกประสาทเสื่อมแข็ง (MS) และ NMOSD: ดูแลตัวเองในชีวิตประจำวัน และสรุปสิทธิประกันสังคม ม.33 ม.39 ม.40 โดย นพ. สหรัฐ อังศุมาศ ประสาทแพทย์ — https://www.sahawanclinic.clinic/ms
@@ -73,10 +90,6 @@ Sahawan Clinic (สหวรรณคลินิก) is a pediatric and neurolo
 - บทที่ 7 กำแพงแห่งชีวิต: แบคทีเรีย อาร์เคีย โปรทิสต์ ฟังไจ พืช และสัตว์ — https://www.sahawanclinic.clinic/learn/life
 - สนามแข่ง Body 101: เกมทบทวน 140 คำถามจากทั้ง 7 บท 4 โหมด — https://www.sahawanclinic.clinic/learn/play (English: https://www.sahawanclinic.clinic/learn/play/en)
 - บทที่ 8 สมองและระบบประสาท ฉบับเจาะลึก (อายุ 11-12 ปี) — https://www.sahawanclinic.clinic/learn/brain
-- เข้าใจโรคด้วยภาพสามมิติ (หน้ารวม ไมเกรน MS NMOSD สมองพื้นฐาน) — https://www.sahawanclinic.clinic/understand
-- สมองสามมิติ: แบบจำลองหมุนได้ แยกกลีบ มองทะลุเห็นโครงสร้างด้านใน ทางเดินประสาทสั่งการและการมองเห็น และตำแหน่งรอยโรค MS — https://www.sahawanclinic.clinic/learn/brain-3d
-- เวียนบ้านหมุนจากหินปูนในหู (BPPV): หูชั้นในสามมิติ ตะกอนไหลตามแรงโน้มถ่วงระหว่างทำท่า Epley, Gufoni และ BBQ roll ทีละขั้น พร้อมข้อควรระวัง — https://www.sahawanclinic.clinic/learn/bppv-3d
-- ไมเกรน เกิดอะไรขึ้นในสมอง: แบบจำลองสามมิติทีละระยะ ระยะบอกเหตุ ออร่า ระบบไทรเจมินัลและ CGRP ระยะฟื้นตัว และตำแหน่งออกฤทธิ์ของยาแต่ละกลุ่ม — https://www.sahawanclinic.clinic/learn/migraine-3d
 - บทที่ 9 หัวใจ เลือด และปอด ฉบับเจาะลึก (อายุ 11-12 ปี) — https://www.sahawanclinic.clinic/learn/heart
 - บทที่ 10 ดีเอ็นเอ พันธุกรรม และการแบ่งเซลล์ (อายุ 11-12 ปี) — https://www.sahawanclinic.clinic/learn/dna
 - บทที่ 11 ฮอร์โมนและร่างกายวัยรุ่น (อายุ 11-12 ปี) — https://www.sahawanclinic.clinic/learn/hormones

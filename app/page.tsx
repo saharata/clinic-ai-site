@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import ClinicStatus from "./ClinicStatus";
-import { doctorPath, physicianJsonLd, publicationsJsonLd } from "./doctorData";
+import { doctorPath, hospital, physicianJsonLd, publicationsJsonLd } from "./doctorData";
 import PrepareChecklist from "./PrepareChecklist";
 import VisitJourney from "./VisitJourney";
 import MobileMenu from "./MobileMenu";
@@ -28,6 +28,7 @@ const mapEmbedSrc = `https://www.google.com/maps?q=${clinicLat},${clinicLng}&z=1
 const clinicJsonLd = {
   "@context": "https://schema.org",
   "@type": "MedicalClinic",
+  "@id": "https://www.sahawanclinic.clinic/#clinic",
   name: "สหวรรณคลินิก — คลินิกเวชกรรมเด็กและระบบประสาท",
   url: "https://www.sahawanclinic.clinic",
   image: "https://www.sahawanclinic.clinic/place.jpg",
@@ -83,6 +84,10 @@ const faqs = [
   {
     q: "คลินิกอยู่ที่ไหน เดินทางอย่างไร",
     a: "คลินิกตั้งอยู่เลขที่ 101 หมู่บ้านประชานิเวศน์ 3 ถนนประชานิเวศน์ ตำบลท่าทราย อำเภอเมืองนนทบุรี จังหวัดนนทบุรี 11000 สามารถกดปุ่ม “ขอเส้นทางใน Google Maps” บนหน้าเว็บเพื่อนำทางได้ทันที",
+  },
+  {
+    q: "นพ. สหรัฐ อังศุมาศ ตรวจที่โรงพยาบาลด้วยไหม",
+    a: "นอกจากสหวรรณคลินิก (พุธและศุกร์ 17:00–20:00 น.) นพ. สหรัฐ อังศุมาศ ยังออกตรวจที่แผนกอายุรกรรมระบบประสาท โรงพยาบาลแพทย์รังสิต และโรงพยาบาลแพทย์รังสิต 2 อำเภอลำลูกกา จังหวัดปทุมธานี ดูวันออกตรวจและจองคิวได้ที่ https://www.patrangsit.com/doctors/dr-saharat-aungsumart หรือโทร Call Center 02-998-9999",
   },
   {
     q: "นัดหมายเข้าตรวจอย่างไร",
@@ -594,6 +599,10 @@ export default function HomePage() {
                 <p>
                   ดูแลผู้ป่วยที่มีอาการทางระบบประสาท เช่น ปวดศีรษะ ไมเกรน เวียนศีรษะ
                   ชัก ชา อ่อนแรง และโรคระบบประสาทที่ต้องติดตามต่อเนื่อง
+                </p>
+                <p className="doctor-also">
+                  ออกตรวจที่{hospital.department} {hospital.name} ปทุมธานี ด้วย ·{" "}
+                  <Link href={`${doctorPath}#where`}>ดูสถานที่ออกตรวจ</Link>
                 </p>
                 <Link href={doctorPath} className="btn btn-outline">
                   ประวัติและคุณวุฒิ<span className="sr-only"> นพ. สหรัฐ อังศุมาศ</span>
