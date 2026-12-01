@@ -6,6 +6,8 @@ import LineLink from "../../LineLink";
 import { clinics, hhmm, thaiDays } from "../../clinicHours";
 import {
   doctorUrl,
+  hospital,
+  hospitalJsonLd,
   orcidUrl,
   physicianJsonLd,
   publications,
@@ -19,10 +21,11 @@ const phoneDisplay = "065-480-8771";
 const phoneTel = "tel:0654808771";
 const channelUrl = "https://www.youtube.com/@saharatau";
 
-const title = "นพ. สหรัฐ อังศุมาศ ประสาทแพทย์ นนทบุรี";
+const title = "นพ. สหรัฐ อังศุมาศ ประสาทแพทย์ สหวรรณคลินิก และ รพ.แพทย์รังสิต";
 const description =
-  "ประวัติและคุณวุฒิของ นพ. สหรัฐ อังศุมาศ ประสาทแพทย์ สหวรรณคลินิก นนทบุรี " +
-  "แพทยศาสตรบัณฑิตเกียรตินิยม Ph.D. 2 สาขา และผลงานวิชาการด้าน MS / NMOSD · ตรวจวันพุธและศุกร์ 17:00–20:00 น.";
+  "ประวัติ คุณวุฒิ และสถานที่ออกตรวจของ นพ. สหรัฐ อังศุมาศ ประสาทแพทย์ " +
+  "ตรวจที่สหวรรณคลินิก นนทบุรี (พุธและศุกร์ 17:00–20:00 น.) และแผนกอายุรกรรมระบบประสาท โรงพยาบาลแพทย์รังสิต ปทุมธานี · " +
+  "เชี่ยวชาญ MS NMOSD ไมเกรน FND · แพทยศาสตรบัณฑิตเกียรตินิยม Ph.D. 2 สาขา";
 
 export const metadata: Metadata = {
   title,
@@ -45,6 +48,32 @@ export const metadata: Metadata = {
 const neuro = clinics.find((c) => c.key === "neuro")!;
 const neuroHours = `${neuro.days.map((d) => thaiDays[d]).join(" และ ")} ${hhmm(neuro.open)}–${hhmm(neuro.close)} น.`;
 
+// คำถามที่คนค้นหาบ่อย ("หมอสหรัฐตรวจที่ไหน") — ตอบตรงๆ ให้ Google และ AI ยกไปตอบได้
+const placeFaq = [
+  {
+    q: "นพ. สหรัฐ อังศุมาศ ตรวจที่ไหนบ้าง",
+    a:
+      `ตรวจ 2 แห่ง คือ สหวรรณคลินิก นนทบุรี วัน${neuroHours} และ${hospital.department} ${hospital.name} ` +
+      `(ทั้ง ${hospital.sites.join(" และ ")}) อำเภอลำลูกกา จังหวัดปทุมธานี`,
+  },
+  {
+    q: "นัดตรวจกับ นพ. สหรัฐ ที่โรงพยาบาลแพทย์รังสิตอย่างไร",
+    a:
+      `ดูวันออกตรวจและจองคิวได้ที่หน้าแพทย์ของโรงพยาบาล ${hospital.doctorUrl} ` +
+      `หรือโทร Call Center ${hospital.phoneDisplay} หรือ LINE @patrangsit`,
+  },
+  {
+    q: "นัดตรวจกับ นพ. สหรัฐ ที่สหวรรณคลินิกอย่างไร",
+    a: `นัดผ่าน LINE https://lin.ee/7Y8onWN หรือโทร ${phoneDisplay} คลินิกประสาทเปิดวัน${neuroHours}`,
+  },
+  {
+    q: "นพ. สหรัฐ อังศุมาศ เชี่ยวชาญโรคอะไร",
+    a:
+      "ประสาทแพทย์ (อายุรศาสตร์ประสาทวิทยา) เชี่ยวชาญโรคปลอกประสาทเสื่อมแข็ง (MS) NMOSD ภูมิคุ้มกันของระบบประสาท " +
+      "ไมเกรนและปวดศีรษะ โรคทางระบบประสาทที่ทำงานผิดปกติ (FND) เวียนศีรษะ โรคลมชัก และโรคหลอดเลือดสมอง",
+  },
+];
+
 const profileJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -57,8 +86,17 @@ const profileJsonLd = {
       mainEntity: {
         ...physicianJsonLd,
         image: `${siteUrl}/doctor1.jpg`,
-        worksFor: { "@type": "MedicalClinic", name: "สหวรรณคลินิก", url: siteUrl },
+        worksFor: [{ "@type": "MedicalClinic", "@id": `${siteUrl}/#clinic`, name: "สหวรรณคลินิก", url: siteUrl }, hospitalJsonLd],
       },
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${doctorUrl}#faq`,
+      mainEntity: placeFaq.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
     },
     {
       "@type": "BreadcrumbList",
@@ -127,6 +165,8 @@ export default function DoctorProfilePage() {
                 </p>
                 <p className="profile-hours">
                   ตรวจที่สหวรรณคลินิก <strong>วัน{neuroHours}</strong>
+                  <br />
+                  และที่{hospital.department} <strong>{hospital.name}</strong>
                 </p>
                 <div className="hero-actions">
                   <LineLink message="สวัสดี สนใจนัดตรวจกับ นพ. สหรัฐ (คลินิกประสาท)" className="btn btn-line big">
@@ -151,6 +191,59 @@ export default function DoctorProfilePage() {
           </div>
         </section>
 
+        <section className="section alt" id="where" aria-labelledby="where-h">
+          <div className="container">
+            <div className="section-head">
+              <h2 id="where-h">ตรวจกับหมอได้ที่ไหน</h2>
+              <p>นพ. สหรัฐ ออกตรวจ 2 แห่ง เลือกที่ที่สะดวกได้</p>
+            </div>
+            <div className="cards two">
+              <div className="card">
+                <h3>สหวรรณคลินิก · นนทบุรี</h3>
+                <p>
+                  คลินิกระบบประสาท วัน{neuroHours}
+                  <br />
+                  101 หมู่บ้านประชานิเวศน์ 3 ถนนประชานิเวศน์ ต.ท่าทราย อ.เมืองนนทบุรี จ.นนทบุรี
+                </p>
+                <div className="card-actions">
+                  <LineLink message="สวัสดี สนใจนัดตรวจกับ นพ. สหรัฐ (คลินิกประสาท)" className="btn btn-line">
+                    นัดผ่าน LINE
+                  </LineLink>
+                  <a href={phoneTel} className="btn btn-call">
+                    โทร {phoneDisplay}
+                  </a>
+                </div>
+              </div>
+              <div className="card">
+                <h3>{hospital.name} · ปทุมธานี</h3>
+                <p>
+                  {hospital.department} ({hospital.sites.join(" และ ")})
+                  <br />
+                  {hospital.address}
+                  <br />
+                  ดูวันออกตรวจและจองคิวได้ที่หน้าแพทย์ของโรงพยาบาล
+                </p>
+                <div className="card-actions">
+                  <a href={hospital.bookingUrl} target="_blank" rel="noreferrer" className="btn btn-dark">
+                    ดูตารางและจองที่ รพ.แพทย์รังสิต
+                  </a>
+                  <a href={hospital.phoneTel} className="btn btn-call">
+                    โทร {hospital.phoneDisplay}
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div className="faq-list profile-faq">
+              {placeFaq.map((f) => (
+                <details key={f.q} className="faq-item">
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="section">
           <div className="container cards two">
             <div className="card">
@@ -163,6 +256,12 @@ export default function DoctorProfilePage() {
                   </li>
                 ))}
               </ul>
+              <p className="profile-note">
+                เลขใบอนุญาตประกอบวิชาชีพเวชกรรม ว.39183 ·{" "}
+                <a href={hospital.doctorUrl} target="_blank" rel="noreferrer">
+                  หน้าแพทย์ที่ รพ.แพทย์รังสิต
+                </a>
+              </p>
               <p className="profile-note">
                 ตัวตนนักวิจัยตรวจสอบได้ที่{" "}
                 <a href={orcidUrl} target="_blank" rel="noreferrer">

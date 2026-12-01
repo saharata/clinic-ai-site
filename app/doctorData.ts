@@ -7,6 +7,48 @@ export const doctorUrl = `${siteUrl}${doctorPath}`;
 export const physicianId = `${siteUrl}/#physician-saharat`;
 export const orcidUrl = "https://orcid.org/0000-0002-8183-348X";
 
+// โรงพยาบาลแพทย์รังสิต — ข้อมูลจากเว็บไซต์ทางการ patrangsit.com (ตรวจ 1 ธ.ค. 2569)
+// ไม่มีตารางออกตรวจรายสัปดาห์บนเว็บโรงพยาบาล → ให้คนไข้ดูตาราง/จองที่หน้าแพทย์ของโรงพยาบาลเอง
+export const hospital = {
+  name: "โรงพยาบาลแพทย์รังสิต",
+  nameEn: "PatRangsit Hospital",
+  sites: ["โรงพยาบาลแพทย์รังสิต", "โรงพยาบาลแพทย์รังสิต 2"],
+  department: "แผนกอายุรกรรมระบบประสาท",
+  departmentEn: "Neurology Clinic",
+  departmentUrl: "https://www.patrangsit.com/services/our-service-detail/Neurology",
+  url: "https://www.patrangsit.com",
+  doctorUrl: "https://www.patrangsit.com/doctors/dr-saharat-aungsumart",
+  bookingUrl: "https://www.patrangsit.com/doctors/dr-saharat-aungsumart#booking",
+  phoneDisplay: "02-998-9999",
+  phoneTel: "tel:029989999",
+  lineUrl: "https://line.me/ti/p/@patrangsit",
+  address: "733 345,359 ถนนพหลโยธิน ตำบลคูคต อำเภอลำลูกกา จังหวัดปทุมธานี 12130",
+  addressEn: "Phahonyothin Road, Khu Khot, Lam Luk Ka, Pathum Thani 12130, Thailand",
+};
+
+export const hospitalJsonLd = {
+  "@type": "Hospital",
+  "@id": "https://www.patrangsit.com/#hospital",
+  name: hospital.name,
+  alternateName: [hospital.nameEn, "รพ.แพทย์รังสิต", "โรงพยาบาลแพทย์รังสิต 2", "รพ.แพทย์รังสิต 2"],
+  url: hospital.url,
+  telephone: "+66-2-998-9999",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "733 345,359 ถนนพหลโยธิน ตำบลคูคต",
+    addressLocality: "อำเภอลำลูกกา",
+    addressRegion: "ปทุมธานี",
+    postalCode: "12130",
+    addressCountry: "TH",
+  },
+  department: {
+    "@type": "MedicalClinic",
+    name: `${hospital.department} ${hospital.name}`,
+    url: hospital.departmentUrl,
+    medicalSpecialty: "Neurologic",
+  },
+};
+
 // E-E-A-T: ผูกคลินิกกับแพทย์ผู้เชี่ยวชาญ (Google/AI รู้ว่าใครดูแล + เชี่ยวชาญอะไร)
 export const physicianJsonLd = {
   "@type": "Physician",
@@ -17,20 +59,30 @@ export const physicianJsonLd = {
   honorificSuffix: "Ph.D. (Biochemistry), Ph.D. (Health Technology Assessment)",
   jobTitle: "ประสาทแพทย์ (Neurologist)",
   medicalSpecialty: "Neurologic",
-  // ORCID: ยืนยันตัวตนนักวิจัย — Google/AI ตรวจสอบ author + publications ได้ (E-E-A-T แข็งสุด)
-  sameAs: ["https://orcid.org/0000-0002-8183-348X"],
-  identifier: {
-    "@type": "PropertyValue",
-    propertyID: "ORCID",
-    value: "0000-0002-8183-348X",
-    url: "https://orcid.org/0000-0002-8183-348X",
-  },
+  // ORCID + หน้าแพทย์ของโรงพยาบาลแพทย์รังสิต: ให้ Google/AI ผูกว่าเป็นคนเดียวกัน
+  sameAs: ["https://orcid.org/0000-0002-8183-348X", "https://www.patrangsit.com/doctors/dr-saharat-aungsumart"],
+  identifier: [
+    {
+      "@type": "PropertyValue",
+      propertyID: "ORCID",
+      value: "0000-0002-8183-348X",
+      url: "https://orcid.org/0000-0002-8183-348X",
+    },
+    {
+      // เลขใบอนุญาตประกอบวิชาชีพเวชกรรม ตามที่โรงพยาบาลแพทย์รังสิตเผยแพร่
+      "@type": "PropertyValue",
+      propertyID: "Thai Medical Council license",
+      value: "ว.39183",
+    },
+  ],
+  hospitalAffiliation: hospitalJsonLd,
   knowsAbout: [
     "Functional Neurological Disorder (FND)",
     "ไมเกรนและอาการปวดศีรษะ",
     "Multiple Sclerosis (MS) โรคปลอกประสาทเสื่อมแข็ง",
     "Neuromyelitis Optica Spectrum Disorder (NMOSD)",
     "Neuroimmunology",
+    "โรคหลอดเลือดสมอง (Stroke)",
     "โรคลมชัก",
     "เวียนศีรษะและความผิดปกติของการทรงตัว",
   ],

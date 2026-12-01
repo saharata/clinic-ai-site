@@ -5,6 +5,8 @@ import LineLink from "../../../LineLink";
 import { clinics, hhmm } from "../../../clinicHours";
 import {
   doctorUrl,
+  hospital,
+  hospitalJsonLd,
   orcidUrl,
   physicianId,
   physicianJsonLd,
@@ -16,10 +18,11 @@ import { EnFooter, EnHeader, phoneDisplay, phoneTel, siteUrl } from "../../enSha
 // หน้าประวัติแพทย์ภาษาอังกฤษ — คุณวุฒิและผลงานมาจาก doctorData.ts (แหล่งเดียวกับหน้าภาษาไทย)
 const pageUrl = `${siteUrl}/en/doctors/saharat-aungsumart`;
 const name = "Dr. Saharat Aungsumart";
-const title = `${name}, Neurologist in Nonthaburi, Thailand`;
+const title = `${name}, Neurologist at Sahawan Clinic and PatRangsit Hospital, Thailand`;
 const description =
-  "Neurologist Dr. Saharat Aungsumart (MD with honors, Ph.D. ×2, Mahidol University) at Sahawan Clinic, Nonthaburi. " +
-  "Headache, migraine, dizziness, seizures, MS and NMOSD. Clinic on Wednesday and Friday evenings.";
+  "Neurologist Dr. Saharat Aungsumart (MD with honors, Ph.D. ×2, Mahidol University). Sees patients at Sahawan Clinic, Nonthaburi " +
+  "(Wednesday and Friday evenings) and at the Neurology Clinic of PatRangsit Hospital, Lam Luk Ka, Pathum Thani. " +
+  "MS, NMOSD, migraine, functional neurological disorder, dizziness and seizures.";
 
 export const metadata: Metadata = {
   title: { absolute: `${title} | Sahawan Clinic` },
@@ -87,7 +90,7 @@ const jsonLd = {
           name: credentials[i].name,
           recognizedBy: { "@type": "CollegeOrUniversity", name: credentials[i].by },
         })),
-        worksFor: { "@type": "MedicalClinic", name: "Sahawan Clinic", url: `${siteUrl}/en` },
+        worksFor: [{ "@type": "MedicalClinic", "@id": `${siteUrl}/#clinic`, name: "Sahawan Clinic", url: `${siteUrl}/en` }, hospitalJsonLd],
       },
     },
     {
@@ -129,6 +132,12 @@ export default function EnglishDoctorProfile() {
                 </p>
                 <p className="profile-hours">
                   Clinic at Sahawan Clinic: <strong>{hours}</strong>
+                  <br />
+                  Also at the {hospital.departmentEn}, <strong>{hospital.nameEn}</strong> (Pathum Thani) —{" "}
+                  <a href={hospital.bookingUrl} target="_blank" rel="noreferrer">
+                    schedule and booking
+                  </a>{" "}
+                  · call {hospital.phoneDisplay}
                 </p>
                 <div className="hero-actions">
                   <LineLink
