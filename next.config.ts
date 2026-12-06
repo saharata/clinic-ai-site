@@ -44,6 +44,7 @@ const nextConfig: NextConfig = {
       { source: "/learn/play/en", destination: "/learn/play/en.html" },
       { source: "/learn/brain", destination: "/learn/brain/th.html" },
       { source: "/learn/antibody-map", destination: "/learn/antibody-map/index.html" },
+      { source: "/learn/antibody-map/en", destination: "/learn/antibody-map/en.html" },
       { source: "/learn/brain-3d", destination: "/learn/brain-3d/index.html" },
       { source: "/learn/migraine-3d", destination: "/learn/migraine-3d/index.html" },
       { source: "/learn/bppv-3d", destination: "/learn/bppv-3d/index.html" },

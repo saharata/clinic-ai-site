@@ -257,6 +257,9 @@ export default function LearnPage() {
             <a href="/learn/antibody-map" className="btn big btn-dark">
               แผนที่แอนติเจนในสมอง (สำหรับแพทย์)
             </a>
+            <a href="/learn/antibody-map/en" className="btn big btn-outline" lang="en">
+              Antigen Atlas (English)
+            </a>
             <a href="/learn/brain"className="btn big btn-outline">
               อ่านบทสมองและระบบประสาท
             </a>
