@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ฝึกหาตำแหน่งรอยโรคบน MRI สมอง</title>
+<meta name="description" content="เครื่องฝึกหาตำแหน่งรอยโรคทางระบบประสาท 50 เคส สำหรับแพทย์และนักศึกษาแพทย์ อ่านอาการแล้วคลิกบนภาพ MRI สมองแม่แบบว่ารอยโรคอยู่ตรงไหน มีรอยโรคจำลอง คำอธิบาย ภาษาไทยและอังกฤษ">
+<meta name="theme-color" content="#0b0f14">
+<meta property="og:title" content="ฝึกหาตำแหน่งรอยโรคบน MRI สมอง">
+<meta property="og:description" content="50 เคสฝึกหาตำแหน่งรอยโรคจากอาการ บนภาพ MRI สมองสามระนาบ สำหรับแพทย์และนักศึกษาแพทย์">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://www.sahawanclinic.clinic/learn/lesion-localizer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* Layout idea: a reading-room viewer. Scans on the left carry the weight, the case sheet sits on the right like a request form. One visual world (dark), by choice. */
+:root {
+  --bg: #0b0f14;
+  --panel: #121922;
+  --panel2: #18212c;
+  --line: #263341;
+  --ink: #e6edf3;
+  --muted: #93a1b1;
+  --mark: #5ad1e6;      /* the learner's point */
+  --target: #f2b84b;    /* the answer region */
+  --hit: #4cc38a;
+  --near: #f2b84b;
+  --miss: #ef6f6c;
+  --font: 'IBM Plex Sans Thai', 'Sukhumvit Set', Thonburi, 'Noto Sans Thai', 'Leelawadee UI', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.6; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+header.top h1 { margin: 0; font-size: 22px; font-weight: 600; text-wrap: balance; }
+header.top h1 span { color: var(--mark); }
+header.top p { margin: 0; color: var(--muted); font-size: 14px; }
+.lang { margin-left: auto; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 4px 12px; font-size: 13.5px; }
+.lang:hover { background: var(--panel2); }
+
+.bar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.bar .lbl { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button { border: 1px solid var(--line); background: var(--panel2); border-radius: 8px; padding: 6px 12px; text-align: left; line-height: 1.35; }
+.seg button small { display: block; color: var(--muted); font-size: 12px; }
+.seg button[aria-pressed="true"] { background: var(--mark); border-color: var(--mark); color: #06222a; font-weight: 600; }
+.seg button[aria-pressed="true"] small { color: #0d3a45; }
+.cases button { min-width: 34px; text-align: center; font-family: var(--mono); font-size: 13px; padding: 4px 4px; position: relative; }
+.cases { gap: 4px; }
+.cases button .st { display: block; font-size: 11px; height: 14px; line-height: 14px; }
+.cases button[data-st="hit"] { border-color: var(--hit); } .cases button[data-st="hit"] .st { color: var(--hit); }
+.cases button[data-st="near"] { border-color: var(--near); } .cases button[data-st="near"] .st { color: var(--near); }
+.cases button[data-st="miss"], .cases button[data-st="side"] { border-color: var(--miss); }
+.cases button[data-st="miss"] .st, .cases button[data-st="side"] .st { color: var(--miss); }
+.cases button[aria-pressed="true"] .st { color: #06222a !important; }
+.score { margin-left: auto; font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.score b { color: var(--ink); font-weight: 500; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 14px; align-items: start; }
+.views { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); grid-template-areas: "ax co" "ax sa"; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+.view { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.view[data-v="ax"] { grid-area: ax; } .view[data-v="co"] { grid-area: co; } .view[data-v="sa"] { grid-area: sa; }
+.vhead { display: flex; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.vhead b { color: var(--ink); font-weight: 500; }
+.stage { position: relative; background: #000; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.stage canvas { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: pan-y; }
+.ori { position: absolute; font-family: var(--mono); font-size: 12px; color: #c9d4df; background: rgba(0, 0, 0, .55); padding: 0 5px; border-radius: 4px; pointer-events: none; }
+.ori.l { left: 6px; top: 50%; transform: translateY(-50%); } .ori.r { right: 6px; top: 50%; transform: translateY(-50%); }
+.ori.t { top: 6px; left: 50%; transform: translateX(-50%); } .ori.b { bottom: 6px; left: 50%; transform: translateX(-50%); }
+.slice { display: flex; align-items: center; gap: 8px; }
+.slice input[type=range] { flex: 1; min-width: 0; accent-color: var(--mark); }
+.slice button { border: 1px solid var(--line); background: var(--panel2); border-radius: 6px; width: 30px; height: 28px; line-height: 1; }
+.hint { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 13px; }
+.status { grid-column: 1 / -1; margin: 0; padding: 18px; text-align: center; color: var(--muted); }
+.status.err { color: var(--miss); }
+
+.side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.card h2 { margin: 0 0 8px; font-family: var(--mono); font-size: 11.5px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+.card h2 span { color: var(--muted); text-transform: none; letter-spacing: 0; }
+.vignette { margin: 0; font-size: 15.5px; max-width: 65ch; }
+.ask { margin: 10px 0 0; color: var(--mark); font-weight: 500; }
+.read { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 0; }
+.read div { min-width: 0; }
+.read dt { font-size: 12.5px; color: var(--muted); }
+.read dd { margin: 0; font-family: var(--mono); font-size: 15px; font-variant-numeric: tabular-nums; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn { border: 1px solid var(--line); background: var(--panel2); border-radius: 8px; padding: 8px 14px; min-height: 40px; }
+.btn:hover:not(:disabled) { border-color: var(--muted); }
+.btn.primary { background: var(--mark); border-color: var(--mark); color: #06222a; font-weight: 600; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.verdict { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; padding: 4px 12px; border-radius: 999px; border: 1px solid currentColor; }
+.verdict.hit { color: var(--hit); } .verdict.near { color: var(--near); } .verdict.miss, .verdict.side { color: var(--miss); }
+.dist { margin: 8px 0 0; font-family: var(--mono); font-size: 13.5px; color: var(--muted); }
+.answer { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.answer h3 { margin: 0 0 4px; font-size: 16.5px; font-weight: 600; color: var(--target); text-wrap: balance; }
+.answer p { margin: 0 0 8px; max-width: 65ch; }
+.answer p:last-child { margin-bottom: 0; }
+.answer .alt { color: var(--muted); font-size: 14px; }
+.wait { margin: 0; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 0; padding: 0; list-style: none; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 2px solid; }
+.legend .m { border-color: var(--mark); } .legend .t { border-color: var(--target); }
+.legend .x { border-color: #7d8894; background: #2a3138; }
+
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+footer p { margin: 0; max-width: 100ch; }
+footer a { color: var(--ink); }
+
+@media (max-width: 960px) { .main { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) {
+  .views { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "ax ax" "co sa"; }
+  .score { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 id="t-title"></h1>
+    <p id="t-sub"></p>
+    <button type="button" class="lang" id="lang-btn"></button>
+  </header>
+
+  <section class="bar" aria-label="controls">
+    <div>
+      <span class="lbl" id="t-mode"></span>
+      <div class="seg" id="mode-seg" role="group">
+        <button type="button" data-mode="practice" aria-pressed="true"><span></span><small></small></button>
+        <button type="button" data-mode="find" aria-pressed="false"><span></span><small></small></button>
+        <button type="button" data-mode="learn" aria-pressed="false"><span></span><small></small></button>
+      </div>
+    </div>
+    <div>
+      <span class="lbl" id="t-case"></span>
+      <div class="seg cases" id="case-seg" role="group"></div>
+    </div>
+    <p class="score" id="score" aria-live="polite"></p>
+  </section>
+
+  <div class="main">
+    <section class="views" id="views" aria-label="MRI">
+      <p class="status" id="status"></p>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <h2><span id="t-casehead" style="color:inherit;text-transform:uppercase;letter-spacing:.1em"></span><span id="case-no"></span></h2>
+        <p class="vignette" id="vignette"></p>
+        <p class="ask" id="ask"></p>
+      </div>
+      <div class="card">
+        <h2 id="t-yourpoint"></h2>
+        <dl class="read">
+          <div><dt id="t-coord"></dt><dd id="r-coord">–</dd></div>
+          <div><dt id="t-sideof"></dt><dd id="r-side">–</dd></div>
+        </dl>
+        <div class="acts">
+          <button type="button" class="btn primary" id="b-check" disabled></button>
+          <button type="button" class="btn" id="b-goto" hidden></button>
+          <button type="button" class="btn" id="b-retry" hidden></button>
+          <button type="button" class="btn" id="b-next"></button>
+          <button type="button" class="btn" id="b-rand"></button>
+        </div>
+      </div>
+      <div class="card" id="result" aria-live="polite">
+        <h2 id="t-result"></h2>
+        <div id="result-body"></div>
+      </div>
+      <div class="card">
+        <ul class="legend">
+          <li><i class="m"></i><span id="t-leg-m"></span></li>
+          <li><i class="t"></i><span id="t-leg-t"></span></li>
+          <li><i class="x"></i><span id="t-leg-x"></span></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <p id="t-foot1"></p>
+    <p id="t-foot2"></p>
+    <p id="t-foot3"></p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+// ---------- volume geometry (brain.png is a mosaic of axial slices, 1 mm voxels) ----------
+const NX = 151, NY = 187, NZ = 158, COLS = 14, ORG = [75, 110, 72];   // voxel index of MNI (0,0,0)
+const NEAR_MM = 8;                                                    // tolerance ring outside the target radius
+let VOL = null;
+
+// ---------- cases: c = target centre in MNI mm (x>0 is the patient's right), r = radius in mm ----------
+const CASES = [
+  { id: "broca", c: [-50, 16, 14], r: 12,
+    th: { v: "หญิงอายุ 59 ปี มีภาวะหัวใจห้องบนสั่นพลิ้ว พูดไม่คล่องขึ้นมาทันที พูดได้เป็นคำสั้นๆ ตะกุกตะกัก แต่เข้าใจคำสั่งได้ดี พูดตามไม่ได้ ตรวจพบมุมปากขวาตก และแขนขวาอ่อนแรงมากกว่าขา",
+          n: "Inferior frontal gyrus ซีกซ้าย (Broca area)",
+          e: "ภาวะเสียการสื่อความแบบพูดไม่คล่องแต่ความเข้าใจยังดี ชี้ไปที่ส่วนหลังของ inferior frontal gyrus ในซีกเด่น อาการอ่อนแรงที่หน้าและแขนมากกว่าขาเข้ากับคอร์เทกซ์สั่งการส่วนล่างที่อยู่ติดกัน",
+          a: "หลอดเลือด: แขนงบนของ middle cerebral artery ซ้าย" },
+    en: { v: "A 59-year-old woman with atrial fibrillation suddenly cannot speak fluently. She produces short, effortful words but follows commands well and cannot repeat. The right corner of her mouth droops and her right arm is weaker than her leg.",
+          n: "Left inferior frontal gyrus (Broca area)",
+          e: "Non-fluent aphasia with preserved comprehension points to the posterior inferior frontal gyrus of the dominant hemisphere. Face and arm weakness greater than leg fits the adjacent lower motor cortex.",
+          a: "Vessel: superior division of the left middle cerebral artery" } },
+  { id: "calcarine", c: [10, -80, 6], r: 12,
+    th: { v: "หญิงอายุ 65 ปี เดินชนขอบประตูด้านซ้ายบ่อยมาสองวัน ตรวจพบลานสายตาครึ่งซ้ายเสียทั้งสองตาโดยจุดกลางภาพยังเห็น รูม่านตาตอบสนองปกติ กำลังกล้ามเนื้อและการรับความรู้สึกปกติ",
+          n: "คอร์เทกซ์การมองเห็นรอบ calcarine sulcus ซีกขวา",
+          e: "ลานสายตาเสียครึ่งซีกแบบเหมือนกันสองตา (homonymous hemianopia) ด้านซ้าย เกิดจากรอยโรคหลัง optic chiasm ทางขวา การที่จุดกลางภาพยังเห็นและไม่มีอาการอื่นร่วม ชี้ไปที่กลีบท้ายทอยมากกว่า optic tract หรือ optic radiation",
+          a: "หลอดเลือด: posterior cerebral artery ขวา" },
+    en: { v: "A 65-year-old woman keeps bumping into the left side of doorways for two days. Examination shows a left homonymous hemianopia with macular sparing. Pupils react normally. Strength and sensation are normal.",
+          n: "Right primary visual cortex around the calcarine sulcus",
+          e: "A left homonymous hemianopia comes from a lesion behind the optic chiasm on the right. Macular sparing with no other deficit points to the occipital lobe more than the optic tract or radiation.",
+          a: "Vessel: right posterior cerebral artery" } },
+  { id: "plic", c: [-22, -14, 8], r: 7,
+    th: { v: "ชายอายุ 68 ปี ความดันโลหิตสูงมานาน ตื่นมาพบว่าหน้า แขน และขาซีกขวาอ่อนแรงพอๆ กัน ไม่ชา พูดและเข้าใจภาษาปกติ ไม่มีลานสายตาผิดปกติหรือการละเลยด้านใดด้านหนึ่ง ให้ชี้ตำแหน่งที่พบบ่อยที่สุด",
+          n: "Posterior limb ของ internal capsule ซีกซ้าย",
+          e: "อ่อนแรงครึ่งซีกล้วนๆ ที่หน้า แขน ขา เท่ากัน โดยไม่มีอาการของคอร์เทกซ์ คือกลุ่มอาการ pure motor hemiparesis เส้นใย corticospinal และ corticobulbar มารวมกันแน่นใน posterior limb รอยโรคขนาดเล็กจึงทำให้อ่อนแรงได้ทั้งซีก",
+          a: "ตำแหน่งอื่นที่ให้อาการเดียวกันได้: corona radiata และฐานพอนส์ (เครื่องฝึกนี้ให้คะแนนเฉพาะ internal capsule)" },
+    en: { v: "A 68-year-old man with long-standing hypertension wakes with equal weakness of the right face, arm and leg. No sensory loss. Speech and comprehension are normal, with no field defect or neglect. Mark the most common site.",
+          n: "Posterior limb of the left internal capsule",
+          e: "Pure hemiparesis that is equal in face, arm and leg, with no cortical signs, is pure motor hemiparesis. Corticospinal and corticobulbar fibres are packed together in the posterior limb, so a small lesion weakens the whole side.",
+          a: "Other sites that give the same picture: corona radiata and basis pontis (this trainer scores the internal capsule only)" } },
+  { id: "wernicke", c: [-56, -42, 14], r: 12,
+    th: { v: "ชายอายุ 72 ปี ญาติพามาเพราะพูดไม่รู้เรื่อง ผู้ป่วยพูดคล่อง จังหวะปกติ แต่ใช้คำผิดและคำที่ไม่มีความหมาย ไม่เข้าใจคำสั่งง่ายๆ พูดตามไม่ได้ ดูไม่รู้ตัวว่าพูดผิด แขนขาไม่อ่อนแรง",
+          n: "Superior temporal gyrus ส่วนหลัง ซีกซ้าย (Wernicke area)",
+          e: "พูดคล่องแต่ไม่ได้ใจความ ร่วมกับความเข้าใจเสียและพูดตามไม่ได้ คือ fluent aphasia แบบ Wernicke รอยโรคอยู่ที่ส่วนหลังของ superior temporal gyrus ในซีกเด่น ซึ่งอยู่ห่างจากคอร์เทกซ์สั่งการ จึงมักไม่มีอ่อนแรง",
+          a: "หลอดเลือด: แขนงล่างของ middle cerebral artery ซ้าย อาจพบลานสายตาส่วนบนขวาเสียร่วมด้วย" },
+    en: { v: "A 72-year-old man is brought in because his speech makes no sense. He speaks fluently with normal rhythm but uses wrong and made-up words, cannot follow simple commands, cannot repeat, and seems unaware of his errors. No limb weakness.",
+          n: "Left posterior superior temporal gyrus (Wernicke area)",
+          e: "Fluent but empty speech with impaired comprehension and repetition is Wernicke aphasia. The lesion sits in the posterior superior temporal gyrus of the dominant hemisphere, away from motor cortex, so weakness is usually absent.",
+          a: "Vessel: inferior division of the left middle cerebral artery. A right upper field defect may accompany it." } },
+  { id: "neglect", c: [50, -48, 38], r: 14,
+    th: { v: "ชายอายุ 66 ปี กินอาหารเฉพาะครึ่งขวาของจาน โกนหนวดเฉพาะหน้าด้านขวา เมื่อแตะมือสองข้างพร้อมกันบอกว่ารู้สึกเฉพาะข้างขวา ทั้งที่แตะทีละข้างรู้สึกได้ทั้งคู่ และยืนยันว่าตัวเองไม่ได้ป่วย",
+          n: "Inferior parietal lobule ซีกขวา (รอยต่อ temporoparietal)",
+          e: "การละเลยพื้นที่ด้านซ้าย การดับของสิ่งเร้าเมื่อกระตุ้นสองข้างพร้อมกัน และการไม่ตระหนักว่าตนเองป่วย พบบ่อยที่สุดจากรอยโรคของ inferior parietal lobule ในซีกไม่เด่น ซึ่งดูแลการใส่ใจพื้นที่ทั้งสองด้าน",
+          a: "หลอดเลือด: แขนงล่างของ middle cerebral artery ขวา" },
+    en: { v: "A 66-year-old man eats only the right half of his plate and shaves only the right side of his face. When both hands are touched at once he reports only the right, though each side is felt when touched alone. He insists nothing is wrong.",
+          n: "Right inferior parietal lobule (temporoparietal junction)",
+          e: "Left hemispatial neglect, extinction to double simultaneous stimulation and anosognosia most often follow a lesion of the inferior parietal lobule of the non-dominant hemisphere, which directs attention to both sides of space.",
+          a: "Vessel: inferior division of the right middle cerebral artery" } },
+  { id: "aca", c: [7, -28, 64], r: 11,
+    th: { v: "หญิงอายุ 74 ปี ขาซ้ายอ่อนแรงชัดเจนจนเดินไม่ได้ แขนซ้ายอ่อนแรงเพียงเล็กน้อย ใบหน้าปกติ ญาติสังเกตว่าเฉยเมย พูดน้อยลง และกลั้นปัสสาวะไม่ได้",
+          n: "Paracentral lobule และคอร์เทกซ์กลีบหน้าด้านใน ซีกขวา",
+          e: "บริเวณควบคุมขาอยู่ที่ผิวด้านในของซีกสมองใน paracentral lobule ขาจึงอ่อนแรงมากกว่าแขนและหน้า อาการเฉยเมยและกลั้นปัสสาวะไม่ได้มาจากคอร์เทกซ์กลีบหน้าด้านในที่อยู่ติดกัน",
+          a: "หลอดเลือด: anterior cerebral artery ขวา" },
+    en: { v: "A 74-year-old woman has marked weakness of the left leg and cannot walk. The left arm is only slightly weak and the face is spared. Her family notes apathy, reduced speech and urinary incontinence.",
+          n: "Right paracentral lobule and medial frontal cortex",
+          e: "The leg area lies on the medial surface of the hemisphere in the paracentral lobule, so the leg is weaker than the arm and face. Apathy and incontinence come from the adjacent medial frontal cortex.",
+          a: "Vessel: right anterior cerebral artery" } },
+  { id: "handknob", c: [-37, -22, 58], r: 9,
+    th: { v: "หญิงอายุ 58 ปี มือขวาอ่อนแรงขึ้นมาทันที กระดกข้อมือและเหยียดนิ้วไม่ได้ ดูคล้ายเส้นประสาทเรเดียลถูกกดทับ แต่ไม่ปวด ไม่ชา รีเฟล็กซ์ที่แขนขวาไวขึ้น ต้นแขน ใบหน้า และขาปกติ",
+          n: "Precentral gyrus ส่วนควบคุมมือ ซีกซ้าย (hand knob)",
+          e: "มืออ่อนแรงเฉพาะที่โดยไม่ชาและรีเฟล็กซ์ไว บอกว่าเป็นรอยโรคของเซลล์ประสาทสั่งการตัวบน ไม่ใช่เส้นประสาทส่วนปลาย บริเวณควบคุมมืออยู่ที่ส่วนโค้งรูปโอเมกาของ precentral gyrus รอยโรคเล็กๆ ตรงนี้เลียนแบบโรคเส้นประสาทได้",
+          a: "หลอดเลือด: แขนงปลายของ middle cerebral artery ซ้าย มักเกิดจากลิ่มเลือดอุดขนาดเล็ก" },
+    en: { v: "A 58-year-old woman has sudden weakness of the right hand. She cannot extend the wrist or fingers, which looks like a radial nerve palsy, but there is no pain or numbness and the right arm reflexes are brisk. Upper arm, face and leg are normal.",
+          n: "Hand area of the left precentral gyrus (hand knob)",
+          e: "Isolated hand weakness without sensory loss and with brisk reflexes means an upper motor neuron lesion, not a peripheral nerve. The hand area is the omega-shaped knob of the precentral gyrus, and a small lesion there mimics a neuropathy.",
+          a: "Vessel: distal branch of the left middle cerebral artery, often a small embolus" } },
+  { id: "vpl", c: [-17, -22, 5], r: 6,
+    th: { v: "หญิงอายุ 61 ปี เป็นเบาหวาน รู้สึกชาครึ่งซีกขวาตั้งแต่ใบหน้า แขน ลำตัว ถึงขา เสียการรับรู้ทุกชนิดทั้งสัมผัส เจ็บ และตำแหน่งข้อ กำลังกล้ามเนื้อปกติ พูดและมองเห็นปกติ",
+          n: "ทาลามัสซีกซ้าย กลุ่มนิวเคลียส ventral posterior (VPL และ VPM)",
+          e: "เสียการรับความรู้สึกทุกชนิดครึ่งซีกรวมใบหน้า โดยไม่อ่อนแรง คือ pure sensory stroke ทางรับความรู้สึกจากร่างกายและใบหน้าด้านตรงข้ามมารวมกันที่นิวเคลียส ventral posterior ของทาลามัส",
+          a: "หลอดเลือด: แขนง thalamogeniculate ของ posterior cerebral artery ซ้าย" },
+    en: { v: "A 61-year-old woman with diabetes notices numbness of the whole right side, from the face through the arm and trunk to the leg. Touch, pain and joint position are all reduced. Strength, speech and vision are normal.",
+          n: "Left thalamus, ventral posterior nuclei (VPL and VPM)",
+          e: "Loss of all sensory modalities over one whole side including the face, with no weakness, is a pure sensory stroke. Sensory pathways from the opposite body and face converge on the ventral posterior nuclei of the thalamus.",
+          a: "Vessel: thalamogeniculate branches of the left posterior cerebral artery" } },
+  { id: "vermis", c: [0, -62, -22], r: 10,
+    th: { v: "ชายอายุ 50 ปี ดื่มสุราหนักมานาน เดินขาถ่างและเซมากขึ้นในช่วงหลายเดือน เดินต่อเท้าไม่ได้ แต่ทดสอบนิ้วแตะจมูกทำได้ดีทั้งสองข้าง พูดชัด ไม่มีตากระตุก",
+          n: "Cerebellar vermis ส่วนบน",
+          e: "เดินเซและทรงตัวไม่ได้ โดยการประสานงานของแขนยังดี ชี้ไปที่สมองน้อยแนวกลางซึ่งคุมลำตัวและการเดิน ส่วนซีกสมองน้อยคุมแขนขาข้างเดียวกัน การดื่มสุราเรื้อรังทำให้ vermis ส่วนหน้าบนฝ่อเป็นลักษณะเฉพาะ",
+          a: "เป้าหมายอยู่แนวกลาง จึงไม่มีซ้ายหรือขวา" },
+    en: { v: "A 50-year-old man with years of heavy drinking has a wide-based, unsteady gait that has worsened over months. He cannot tandem walk, yet finger-to-nose testing is accurate on both sides. Speech is clear and there is no nystagmus.",
+          n: "Superior cerebellar vermis",
+          e: "Gait and truncal ataxia with preserved arm coordination points to the midline cerebellum, which controls the trunk and gait, while the hemispheres control the limbs on the same side. Chronic alcohol use characteristically wastes the anterior superior vermis.",
+          a: "The target is on the midline, so there is no left or right." } },
+  { id: "weber", c: [9, -18, -16], r: 6,
+    th: { v: "ชายอายุ 64 ปี หนังตาขวาตก ตาขวาเหล่ออกด้านนอกและลงล่าง รูม่านตาขวาขยายไม่ตอบสนองต่อแสง ร่วมกับแขนขาซ้ายอ่อนแรง",
+          n: "สมองส่วนกลางด้านหน้า ซีกขวา (cerebral peduncle และเส้นใยประสาทสมองคู่ที่ 3)",
+          e: "อัมพาตประสาทสมองคู่ที่ 3 ข้างหนึ่ง ร่วมกับอ่อนแรงครึ่งซีกด้านตรงข้าม คือกลุ่มอาการ Weber เส้นใยของประสาทคู่ที่ 3 วิ่งผ่านด้านหน้าของสมองส่วนกลางออกข้าง cerebral peduncle ซึ่งมีทางเดิน corticospinal ที่ยังไม่ไขว้",
+          a: "หลอดเลือด: แขนง paramedian ของ posterior cerebral artery หรือส่วนปลาย basilar artery" },
+    en: { v: "A 64-year-old man has a drooping right eyelid. The right eye rests down and out and the right pupil is dilated and unreactive. His left arm and leg are weak.",
+          n: "Right ventral midbrain (cerebral peduncle and third nerve fascicles)",
+          e: "A third nerve palsy on one side with hemiparesis on the other is Weber syndrome. The third nerve fascicles run through the ventral midbrain and exit beside the cerebral peduncle, which carries the corticospinal tract before it crosses.",
+          a: "Vessel: paramedian branches of the posterior cerebral artery or distal basilar artery" } },
+  { id: "mlf", c: [2, -36, -30], r: 4,
+    th: { v: "หญิงอายุ 32 ปี เห็นภาพซ้อนแนวนอนเมื่อมองไปทางซ้าย ตรวจพบว่าเมื่อมองซ้าย ตาขวาหุบเข้าด้านในไม่ได้ และตาซ้ายกระตุกขณะกางออก แต่เมื่อให้มองวัตถุใกล้ ตาทั้งสองข้างหุบเข้าหากันได้ปกติ",
+          n: "Medial longitudinal fasciculus ข้างขวา ที่ส่วนหลังของพอนส์",
+          e: "ตาข้างหนึ่งหุบเข้าไม่ได้ขณะกลอกตาแนวนอน แต่ยังหุบได้ตอนมองใกล้ คือ internuclear ophthalmoplegia รอยโรคอยู่ที่ medial longitudinal fasciculus ข้างเดียวกับตาที่หุบไม่ได้ ซึ่งเชื่อมนิวเคลียสคู่ที่ 6 กับนิวเคลียสคู่ที่ 3 ฝั่งตรงข้าม",
+          a: "ในผู้ป่วยอายุน้อยให้นึกถึงโรคปลอกประสาทเสื่อมแข็ง ในผู้สูงอายุมักเป็นหลอดเลือดสมอง เป้าหมายนี้เล็กและอยู่ชิดแนวกลาง" },
+    en: { v: "A 32-year-old woman sees double horizontally when she looks to the left. On left gaze the right eye fails to adduct and the left eye shows nystagmus as it abducts. Both eyes converge normally on a near target.",
+          n: "Right medial longitudinal fasciculus in the dorsal pons",
+          e: "Failure of one eye to adduct on horizontal gaze, with convergence spared, is internuclear ophthalmoplegia. The lesion is in the medial longitudinal fasciculus on the side of the eye that fails to adduct, the tract linking the sixth nerve nucleus to the opposite third nerve nucleus.",
+          a: "In a young patient think of multiple sclerosis, in an older patient stroke. This target is small and close to the midline." } },
+  { id: "latmed", c: [-7, -40, -52], r: 5,
+    th: { v: "ชายอายุ 55 ปี เวียนศีรษะบ้านหมุนทันที กลืนลำบาก เสียงแหบ ตรวจพบชาต่อความเจ็บและอุณหภูมิที่ใบหน้าซีกซ้ายและแขนขาซีกขวา หนังตาซ้ายตกและรูม่านตาซ้ายเล็ก เดินเซไปทางซ้าย กำลังกล้ามเนื้อปกติ",
+          n: "เมดัลลาด้านข้าง ซีกซ้าย (กลุ่มอาการ Wallenberg)",
+          e: "ชาใบหน้าข้างหนึ่งและชาลำตัวด้านตรงข้าม คือลักษณะของรอยโรคก้านสมองด้านข้าง เมดัลลาด้านข้างมี spinal trigeminal nucleus, spinothalamic tract, nucleus ambiguus, เส้นใยซิมพาเทติกขาลง และ inferior cerebellar peduncle อยู่รวมกัน ทางเดิน corticospinal อยู่ด้านหน้าจึงไม่อ่อนแรง",
+          a: "หลอดเลือด: vertebral artery หรือ posterior inferior cerebellar artery ซ้าย" },
+    en: { v: "A 55-year-old man has sudden vertigo, difficulty swallowing and a hoarse voice. Pain and temperature sensation are reduced on the left face and the right arm and leg. The left eyelid droops and the left pupil is small. He veers to the left. Strength is normal.",
+          n: "Left lateral medulla (Wallenberg syndrome)",
+          e: "Sensory loss on one side of the face and the opposite side of the body marks a lateral brainstem lesion. The lateral medulla holds the spinal trigeminal nucleus, spinothalamic tract, nucleus ambiguus, descending sympathetic fibres and inferior cerebellar peduncle. The corticospinal tract lies ventrally, so strength is spared.",
+          a: "Vessel: left vertebral artery or posterior inferior cerebellar artery" } },
+  { id: "stn", c: [12, -14, -7], r: 5,
+    th: { v: "ชายอายุ 70 ปี เป็นเบาหวานและความดันโลหิตสูง แขนและขาซ้ายเหวี่ยงแรงเป็นวงกว้างขึ้นมาทันที ควบคุมไม่ได้ หายไปขณะหลับ กำลังกล้ามเนื้อและการรับความรู้สึกปกติ",
+          n: "Subthalamic nucleus ข้างขวา",
+          e: "การเคลื่อนไหวเหวี่ยงแรงของแขนขาส่วนต้นข้างเดียว คือ hemiballismus ตำแหน่งคลาสสิกคือ subthalamic nucleus ด้านตรงข้าม เมื่อเสียไป globus pallidus ส่วนในยับยั้งทาลามัสน้อยลง การเคลื่อนไหวจึงมากเกิน",
+          a: "ในทางปฏิบัติรอยโรคที่ striatum ก็ให้อาการนี้ได้ และควรตรวจน้ำตาลในเลือดเสมอ เพราะภาวะน้ำตาลสูงแบบไม่มีคีโตนเป็นสาเหตุที่พบได้" },
+    en: { v: "A 70-year-old man with diabetes and hypertension suddenly develops violent, wide flinging movements of the left arm and leg that he cannot control. They stop during sleep. Strength and sensation are normal.",
+          n: "Right subthalamic nucleus",
+          e: "Violent flinging movements of the proximal limbs on one side are hemiballismus. The classic site is the opposite subthalamic nucleus. Without it the internal globus pallidus inhibits the thalamus less, and movement becomes excessive.",
+          a: "In practice striatal lesions can do the same, and blood glucose should always be checked because nonketotic hyperglycaemia is a recognised cause." } },
+  { id: "fef", c: [-30, -4, 54], r: 10,
+    th: { v: "ชายอายุ 63 ปี ตื่นเช้ามาพบว่าตาทั้งสองข้างเบนค้างไปทางซ้าย กลอกตาไปทางขวาตามสั่งไม่ได้ แต่เมื่อผู้ตรวจหมุนศีรษะให้ ตาเคลื่อนไปทางขวาได้เต็มที่ ร่วมกับแขนขวาอ่อนแรงเล็กน้อย",
+          n: "Frontal eye field ซีกซ้าย",
+          e: "frontal eye field สั่งการกลอกตาเร็วไปด้านตรงข้าม เมื่อเสียไป ตาจึงเบนเข้าหาด้านที่มีรอยโรค และมองไปด้านตรงข้ามตามสั่งไม่ได้ การที่หมุนศีรษะแล้วตายังเคลื่อนได้เต็มที่ แสดงว่าก้านสมองยังดี รอยโรคอยู่เหนือนิวเคลียส",
+          a: "รอยโรคซีกสมองใหญ่ ตามองเข้าหารอยโรค ส่วนรอยโรคที่พอนส์ ตามองหนีรอยโรค" },
+    en: { v: "A 63-year-old man wakes with both eyes deviated to the left. He cannot look to the right on command, but when the examiner turns his head the eyes move fully to the right. His right arm is mildly weak.",
+          n: "Left frontal eye field",
+          e: "The frontal eye field drives fast eye movements to the opposite side. When it fails, the eyes drift toward the side of the lesion and voluntary gaze to the other side is lost. Full movement on head turning shows the brainstem is intact, so the lesion is supranuclear.",
+          a: "A hemispheric lesion makes the eyes look toward the lesion. A pontine lesion makes them look away from it." } },
+  { id: "angular", c: [-46, -62, 36], r: 12,
+    th: { v: "หญิงอายุ 67 ปี คิดเลขง่ายๆ ไม่ได้ เขียนหนังสือไม่ได้ทั้งที่อ่านได้ บอกไม่ได้ว่านิ้วไหนคือนิ้วอะไร และสับสนซ้ายขวา กำลังกล้ามเนื้อปกติ",
+          n: "Angular gyrus ซีกซ้าย (กลุ่มอาการ Gerstmann)",
+          e: "อาการสี่อย่างคือคิดเลขไม่ได้ เขียนไม่ได้ ไม่รู้จักนิ้ว และสับสนซ้ายขวา เมื่อพบร่วมกันชี้ไปที่ inferior parietal lobule ของซีกเด่น บริเวณ angular gyrus",
+          a: "หลอดเลือด: แขนงล่างของ middle cerebral artery ซ้าย" },
+    en: { v: "A 67-year-old woman cannot do simple arithmetic, cannot write although she can read, cannot name her own fingers and confuses left and right. Strength is normal.",
+          n: "Left angular gyrus (Gerstmann syndrome)",
+          e: "Acalculia, agraphia, finger agnosia and left-right confusion together point to the inferior parietal lobule of the dominant hemisphere, at the angular gyrus.",
+          a: "Vessel: inferior division of the left middle cerebral artery" } },
+  { id: "smg", c: [-54, -36, 30], r: 10,
+    th: { v: "ชายอายุ 60 ปี พูดคล่อง เข้าใจคำสั่งดี แต่พูดตามประโยคไม่ได้เลย พูดผิดเสียงบ่อยและพยายามแก้คำพูดตัวเองซ้ำๆ",
+          n: "Supramarginal gyrus และ arcuate fasciculus ซีกซ้าย",
+          e: "พูดคล่องและเข้าใจดี แต่การพูดตามเสียเด่น คือ conduction aphasia เกิดจากการขาดการเชื่อมระหว่างบริเวณรับภาษากับบริเวณสั่งการพูด ที่ supramarginal gyrus และเนื้อขาวข้างใต้",
+          a: "ผู้ป่วยรู้ตัวว่าพูดผิดและพยายามแก้ ต่างจาก Wernicke aphasia" },
+    en: { v: "A 60-year-old man speaks fluently and follows commands well, but cannot repeat a sentence at all. He makes frequent sound errors and keeps trying to correct himself.",
+          n: "Left supramarginal gyrus and arcuate fasciculus",
+          e: "Fluent speech and good comprehension with a striking loss of repetition is conduction aphasia. It follows disconnection of the language reception and speech production areas at the supramarginal gyrus and the white matter beneath it.",
+          a: "The patient notices his errors and tries to fix them, unlike in Wernicke aphasia." } },
+  { id: "fusiform", c: [40, -52, -18], r: 10,
+    th: { v: "หญิงอายุ 70 ปี จำหน้าสามีและลูกไม่ได้ ต้องฟังเสียงหรือดูทรงผมจึงรู้ว่าเป็นใคร มองเห็นชัดและอ่านหนังสือได้ปกติ ความจำเรื่องอื่นดี",
+          n: "Fusiform gyrus ซีกขวา (บริเวณจดจำใบหน้า)",
+          e: "จำใบหน้าคนคุ้นเคยไม่ได้ทั้งที่การมองเห็นและความจำอื่นปกติ คือ prosopagnosia รอยโรคอยู่ที่ผิวล่างของรอยต่อกลีบขมับกับกลีบท้ายทอย บริเวณ fusiform gyrus มักเป็นสองข้างหรือข้างขวา",
+          a: "หลอดเลือด: posterior cerebral artery ขวา" },
+    en: { v: "A 70-year-old woman no longer recognises the faces of her husband and children. She knows them by voice or hairstyle. Her acuity and reading are normal and her memory is otherwise good.",
+          n: "Right fusiform gyrus (face area)",
+          e: "Failure to recognise familiar faces with normal vision and memory is prosopagnosia. The lesion lies on the undersurface of the temporo-occipital junction in the fusiform gyrus, usually bilateral or on the right.",
+          a: "Vessel: right posterior cerebral artery" } },
+  { id: "meyer", c: [-32, -18, -12], r: 8,
+    th: { v: "ชายอายุ 34 ปี หลังผ่าตัดกลีบขมับซ้ายส่วนหน้าเพื่อรักษาโรคลมชัก ตรวจลานสายตาพบว่ามองไม่เห็นส่วนบนด้านขวาของทั้งสองตา ผู้ป่วยเองไม่รู้สึกผิดปกติ",
+          n: "Meyer loop ในกลีบขมับซ้าย",
+          e: "เส้นใย optic radiation ส่วนล่างอ้อมไปด้านหน้ารอบ temporal horn ก่อนวกกลับไปกลีบท้ายทอย เรียก Meyer loop เส้นใยส่วนนี้รับภาพจากลานสายตาส่วนบนด้านตรงข้าม รอยโรคจึงให้ superior quadrantanopia ด้านตรงข้าม",
+          a: "ลักษณะนี้เรียกกันว่า pie in the sky" },
+    en: { v: "A 34-year-old man has had a left anterior temporal resection for epilepsy. Field testing shows loss of the upper right quadrant in both eyes. He has not noticed it himself.",
+          n: "Meyer loop in the left temporal lobe",
+          e: "The lower fibres of the optic radiation sweep forward around the temporal horn before turning back to the occipital lobe. This is Meyer loop, and it carries the opposite upper visual field, so a lesion gives a contralateral superior quadrantanopia.",
+          a: "This pattern is known as pie in the sky." } },
+  { id: "sma", c: [-6, 4, 60], r: 10,
+    th: { v: "หญิงอายุ 58 ปี หลังผ่าตัดเนื้องอกแนวกลางกลีบหน้าด้านซ้าย ไม่พูดเองและไม่ขยับแขนขาขวาเอง แต่เมื่อกระตุ้นซ้ำๆ พูดตามได้และออกแรงได้เต็มที่ อาการดีขึ้นเองในไม่กี่สัปดาห์",
+          n: "Supplementary motor area ซีกซ้าย",
+          e: "supplementary motor area ทำหน้าที่ริเริ่มการเคลื่อนไหวและการพูด เมื่อเสียไปผู้ป่วยไม่เริ่มพูดหรือขยับด้านตรงข้ามเอง ทั้งที่กำลังกล้ามเนื้อยังอยู่ เรียก SMA syndrome และมักฟื้นตัวได้ดี",
+          a: "อยู่ที่ผิวด้านในของกลีบหน้า หน้าต่อบริเวณควบคุมขา" },
+    en: { v: "A 58-year-old woman has had a left medial frontal tumour removed. She does not speak or move her right limbs spontaneously, yet with repeated prompting she can repeat words and generate full power. She improves over a few weeks.",
+          n: "Left supplementary motor area",
+          e: "The supplementary motor area initiates movement and speech. Without it the patient does not start speaking or moving the opposite side, although power is preserved. This is SMA syndrome and recovery is usually good.",
+          a: "It lies on the medial surface of the frontal lobe, in front of the leg area." } },
+  { id: "ofc", c: [0, 38, -22], r: 12,
+    th: { v: "ชายอายุ 52 ปี ภรรยาเล่าว่าสองปีมานี้พูดจาหยาบโลน ใช้เงินไม่ยั้งคิด ไม่สนใจความรู้สึกคนอื่น ตรวจพบว่าดมกลิ่นไม่ได้ทั้งสองข้าง ความจำและกำลังกล้ามเนื้อปกติ",
+          n: "คอร์เทกซ์ orbitofrontal แนวกลาง เหนือร่องประสาทรับกลิ่น",
+          e: "บุคลิกภาพเปลี่ยนแบบขาดความยับยั้ง ร่วมกับเสียการรับกลิ่น ชี้ไปที่ผิวล่างของกลีบหน้าซึ่งอยู่ติดกับ olfactory bulb และ olfactory tract สาเหตุคลาสสิกคือ meningioma ที่ olfactory groove",
+          a: "ก้อนขนาดใหญ่อาจกดเส้นประสาทตาข้างหนึ่งและทำให้ขั้วประสาทตาอีกข้างบวม (กลุ่มอาการ Foster Kennedy) เป้าหมายอยู่แนวกลาง" },
+    en: { v: "A 52-year-old man has become coarse and sexually inappropriate over two years, spends recklessly and ignores other people's feelings. He cannot smell on either side. Memory and strength are normal.",
+          n: "Midline orbitofrontal cortex above the olfactory groove",
+          e: "Disinhibited personality change with loss of smell points to the undersurface of the frontal lobes, next to the olfactory bulbs and tracts. The classic cause is an olfactory groove meningioma.",
+          a: "A large mass may compress one optic nerve and cause swelling of the other disc (Foster Kennedy syndrome). The target is on the midline." } },
+  { id: "mtl", c: [26, -14, -20], r: 9,
+    th: { v: "หญิงอายุ 28 ปี มีอาการเป็นพักๆ เริ่มด้วยความรู้สึกแน่นขึ้นมาจากลิ้นปี่และรู้สึกเหมือนเคยเจอเหตุการณ์นี้มาก่อน ตามด้วยเหม่อ เคี้ยวปาก มือขวาคลำเสื้อผ้า ขณะที่มือซ้ายเกร็งบิดค้าง หลังชักพูดได้ปกติทันที",
+          n: "กลีบขมับด้านใน ซีกขวา (hippocampus และ amygdala)",
+          e: "ออร่าแบบแน่นขึ้นจากลิ้นปี่และ déjà vu ตามด้วย automatism เป็นลักษณะของลมชักจากกลีบขมับด้านใน มือที่เกร็งบิดค้างอยู่ด้านตรงข้ามกับจุดกำเนิดชัก และการที่พูดได้ทันทีหลังชักบ่งว่าไม่ใช่ซีกเด่น",
+          a: "สาเหตุที่พบบ่อยคือ hippocampal sclerosis" },
+    en: { v: "A 28-year-old woman has attacks that begin with a rising feeling from the stomach and a sense of having lived the moment before. She then stares, chews and fumbles with her right hand while the left hand is held in a twisted posture. She speaks normally straight afterwards.",
+          n: "Right mesial temporal lobe (hippocampus and amygdala)",
+          e: "A rising epigastric aura and déjà vu followed by automatisms are typical of mesial temporal lobe seizures. The dystonic hand is opposite the seizure focus, and normal speech right after the seizure suggests the non-dominant hemisphere.",
+          a: "The usual cause is hippocampal sclerosis." } },
+  { id: "s1leg", c: [8, -42, 68], r: 9,
+    th: { v: "ชายอายุ 45 ปี มีอาการชายิบๆ เริ่มที่เท้าซ้าย แล้วลามขึ้นขา ลำตัว จนถึงแขนซ้ายภายในหนึ่งนาที เป็นซ้ำหลายครั้งต่อวัน ระหว่างมีอาการรู้ตัวดี",
+          n: "Postcentral gyrus ส่วนด้านใน ซีกขวา (บริเวณรับความรู้สึกของขา)",
+          e: "อาการชาที่ลามไปตามลำดับส่วนของร่างกาย (Jacksonian march) คือชักเฉพาะที่ของคอร์เทกซ์รับความรู้สึก จุดเริ่มที่เท้าบอกว่าต้นกำเนิดอยู่ที่ผิวด้านในของ postcentral gyrus ด้านตรงข้าม",
+          a: "ควรหาก้อนแนวกลาง เช่น parasagittal meningioma" },
+    en: { v: "A 45-year-old man has tingling that starts in the left foot and spreads up the leg and trunk to the left arm within a minute. It recurs several times a day and he stays fully aware.",
+          n: "Medial part of the right postcentral gyrus (leg sensory area)",
+          e: "Sensory symptoms that march through body parts in order are a focal seizure of sensory cortex, a Jacksonian march. Onset in the foot places the focus on the medial surface of the opposite postcentral gyrus.",
+          a: "Look for a midline mass such as a parasagittal meningioma." } },
+  { id: "m1face", c: [54, -6, 32], r: 10,
+    th: { v: "หญิงอายุ 69 ปี พูดไม่ชัดขึ้นมาทันที มุมปากซ้ายตกแต่หลับตาและยักคิ้วได้ปกติ ลิ้นเฉไปทางซ้าย แขนขามีแรงดี ไม่ชา เข้าใจภาษาและเลือกใช้คำได้ถูกต้อง",
+          n: "Precentral gyrus ส่วนล่าง ซีกขวา (บริเวณควบคุมหน้าและลิ้น)",
+          e: "หน้าส่วนล่างอ่อนแรงโดยหน้าผากปกติ เป็นแบบเซลล์ประสาทสั่งการตัวบน เมื่อพบร่วมกับพูดไม่ชัดโดยแขนขาปกติ รอยโรคอยู่ที่ส่วนล่างของ precentral gyrus ด้านตรงข้าม ซึ่งเป็นส่วนของหน้าและลิ้น",
+          a: "พูดไม่ชัด (dysarthria) ต่างจาก aphasia ตรงที่ภาษายังปกติ" },
+    en: { v: "A 69-year-old woman suddenly slurs her speech. The left corner of her mouth droops but she closes her eyes and raises her brows normally. The tongue deviates to the left. Limb power and sensation are normal, and her comprehension and word choice are intact.",
+          n: "Lower right precentral gyrus (face and tongue area)",
+          e: "Lower facial weakness with a spared forehead is an upper motor neuron pattern. With dysarthria and normal limbs, the lesion is in the lower part of the opposite precentral gyrus, the face and tongue area.",
+          a: "Dysarthria differs from aphasia because language itself is normal." } },
+  { id: "s1hand", c: [-42, -34, 56], r: 10,
+    th: { v: "ชายอายุ 62 ปี บ่นว่ามือขวาใช้งานไม่ถนัด เมื่อหลับตาบอกไม่ได้ว่าของในมือขวาคืออะไร และบอกตัวเลขที่เขียนบนฝ่ามือขวาไม่ได้ ทั้งที่รับสัมผัสเบา ความเจ็บ และการสั่นได้ปกติ กำลังกล้ามเนื้อดี",
+          n: "Postcentral gyrus และกลีบข้างส่วนบน ซีกซ้าย (บริเวณมือ)",
+          e: "บอกชนิดของจากการคลำไม่ได้และอ่านตัวเลขบนผิวหนังไม่ได้ โดยการรับความรู้สึกพื้นฐานยังดี คือการเสียการรับรู้ระดับคอร์เทกซ์ ชี้ไปที่คอร์เทกซ์รับความรู้สึกและกลีบข้างด้านตรงข้าม ไม่ใช่ทาลามัสหรือเส้นประสาท",
+          a: "ต่างจากเคส hand knob ตรงที่เคสนี้ไม่อ่อนแรง" },
+    en: { v: "A 62-year-old man finds his right hand clumsy. With eyes closed he cannot identify objects placed in the right hand or numbers traced on the palm, although light touch, pain and vibration are normal. Strength is full.",
+          n: "Left postcentral gyrus and superior parietal lobule (hand area)",
+          e: "Astereognosis and agraphesthesia with intact primary sensation are cortical sensory loss. They point to the opposite sensory cortex and parietal lobe, not the thalamus or a nerve.",
+          a: "Unlike the hand knob case, there is no weakness here." } },
+  { id: "percheron", c: [0, -16, 4], r: 8,
+    th: { v: "ชายอายุ 66 ปี ซึมหลับปลุกยากขึ้นมาทันที เมื่อปลุกตื่นพบว่ากลอกตาขึ้นลงไม่ได้ และจำเรื่องใหม่ไม่ได้ แขนขาขยับได้ทั้งสองข้าง CT สมองแรกรับปกติ",
+          n: "ทาลามัสส่วน paramedian ทั้งสองข้าง",
+          e: "ซึมมาก กลอกตาแนวดิ่งเสีย และความจำเสีย เกิดจากทาลามัสส่วนในเสียทั้งสองข้าง ในบางคนหลอดเลือดเส้นเดียว (artery of Percheron) เลี้ยงทาลามัสส่วนในทั้งสองข้าง เมื่ออุดตันจึงเสียพร้อมกัน",
+          a: "เป้าหมายคร่อมแนวกลาง รอยโรคมักลามถึงสมองส่วนกลางด้านบน" },
+    en: { v: "A 66-year-old man suddenly becomes very drowsy and hard to rouse. When woken he cannot move his eyes up or down and cannot form new memories. All four limbs move. The first CT is normal.",
+          n: "Both paramedian thalami",
+          e: "Marked drowsiness, vertical gaze palsy and amnesia come from damage to both medial thalami. In some people a single vessel, the artery of Percheron, supplies both sides, so one occlusion damages them together.",
+          a: "The target spans the midline. The lesion often reaches the upper midbrain." } },
+  { id: "pretectum", c: [0, -32, -4], r: 6,
+    th: { v: "ชายอายุ 17 ปี ปวดศีรษะตอนเช้าและอาเจียนสองสัปดาห์ ตรวจพบมองขึ้นบนไม่ได้ รูม่านตาไม่หดต่อแสงแต่หดเมื่อมองใกล้ เมื่อพยายามมองขึ้น ตาทั้งสองข้างกระตุกเข้าหากันและถอยเข้าเบ้า",
+          n: "สมองส่วนกลางด้านหลัง (pretectum และ superior colliculus)",
+          e: "มองขึ้นไม่ได้ รูม่านตาตอบสนองต่อการมองใกล้แต่ไม่ต่อแสง และตากระตุกเข้าหากันเมื่อพยายามมองขึ้น คือกลุ่มอาการ Parinaud จากการกดสมองส่วนกลางด้านหลัง ในวัยรุ่นให้นึกถึงก้อนบริเวณต่อมไพเนียล ซึ่งอุดท่อน้ำสมองทำให้น้ำคั่งในโพรงสมองด้วย",
+          a: "เป้าหมายอยู่แนวกลาง" },
+    en: { v: "A 17-year-old boy has two weeks of morning headache and vomiting. He cannot look up. His pupils do not constrict to light but do to a near target. When he tries to look up, both eyes jerk inward and retract.",
+          n: "Dorsal midbrain (pretectum and superior colliculi)",
+          e: "Upgaze palsy, light-near dissociation and convergence-retraction nystagmus make up Parinaud syndrome, from pressure on the dorsal midbrain. In a teenager think of a pineal region tumour, which also blocks the aqueduct and causes hydrocephalus.",
+          a: "The target is on the midline." } },
+  { id: "chiasm", c: [0, 2, -16], r: 6,
+    th: { v: "หญิงอายุ 38 ปี ประจำเดือนขาดมาหนึ่งปี มีน้ำนมไหล ขับรถเฉี่ยวรถที่มาจากด้านข้างบ่อย ตรวจลานสายตาพบเสียครึ่งนอกของทั้งสองตา",
+          n: "Optic chiasm",
+          e: "ลานสายตาเสียครึ่งนอกทั้งสองตา (bitemporal hemianopia) เกิดจากรอยโรคที่กดเส้นใยที่ไขว้กันตรงกลาง optic chiasm ซึ่งมาจากจอตาครึ่งในของทั้งสองตา เมื่อร่วมกับอาการทางฮอร์โมนให้นึกถึงเนื้องอกต่อมใต้สมอง",
+          a: "เป้าหมายอยู่แนวกลาง เหนือต่อมใต้สมอง" },
+    en: { v: "A 38-year-old woman has had no periods for a year and has milky nipple discharge. She keeps clipping cars that approach from the side. Field testing shows loss of the outer half of vision in both eyes.",
+          n: "Optic chiasm",
+          e: "Bitemporal hemianopia comes from pressure on the crossing fibres in the middle of the optic chiasm, which carry the nasal retina of both eyes. With endocrine symptoms, think of a pituitary tumour.",
+          a: "The target is on the midline, above the pituitary gland." } },
+  { id: "putamen_l", c: [-26, 2, 4], r: 9,
+    th: { v: "ชายอายุ 57 ปี ความดันโลหิตสูงไม่ได้รักษา ปวดศีรษะและอาเจียนทันที แขนขาขวาอ่อนแรงมากและชา ตาทั้งสองข้างเบนไปทางซ้าย ซึมลงภายในชั่วโมง ให้ชี้ตำแหน่งที่พบบ่อยที่สุดของเลือดออกจากความดันโลหิตสูง",
+          n: "Putamen ซีกซ้าย",
+          e: "putamen เป็นตำแหน่งที่พบบ่อยที่สุดของเลือดออกในสมองจากความดันโลหิตสูง จากแขนง lenticulostriate ก้อนเลือดกด internal capsule ที่อยู่ติดกัน ทำให้อ่อนแรงและชาด้านตรงข้าม และตาเบนเข้าหารอยโรค",
+          a: "ตำแหน่งรองลงมา: ทาลามัส พอนส์ และสมองน้อย" },
+    en: { v: "A 57-year-old man with untreated hypertension has sudden headache and vomiting, with dense weakness and numbness of the right arm and leg. Both eyes deviate to the left and he becomes drowsy within an hour. Mark the most common site of hypertensive haemorrhage.",
+          n: "Left putamen",
+          e: "The putamen is the most common site of hypertensive intracerebral haemorrhage, from the lenticulostriate branches. The clot presses on the adjacent internal capsule, giving contralateral weakness and sensory loss, and the eyes deviate toward the lesion.",
+          a: "Next most common sites: thalamus, pons and cerebellum." } },
+  { id: "monro", c: [0, 0, 10], r: 6,
+    th: { v: "หญิงอายุ 35 ปี ปวดศีรษะรุนแรงเป็นพักๆ มักเป็นเมื่อก้มหรือเปลี่ยนท่า และหายเมื่อนอนราบ มีครั้งหนึ่งเข่าทรุดล้มโดยไม่หมดสติ ตรวจพบขั้วประสาทตาบวมทั้งสองข้าง",
+          n: "ส่วนหน้าของโพรงสมองที่สาม ตรง foramen of Monro",
+          e: "ปวดศีรษะที่สัมพันธ์กับท่าทางร่วมกับความดันในกะโหลกสูง ชี้ไปที่ก้อนที่อุดทางไหลของน้ำไขสันหลังเป็นพักๆ ตำแหน่งคลาสสิกคือ colloid cyst ที่หลังคาส่วนหน้าของโพรงสมองที่สาม ซึ่งอุด foramen of Monro ทั้งสองข้าง",
+          a: "เป้าหมายอยู่แนวกลาง ภาวะนี้ทำให้ทรุดลงเฉียบพลันได้" },
+    en: { v: "A 35-year-old woman has bouts of severe headache, often on bending or changing posture, that ease when she lies flat. Once her knees gave way without loss of consciousness. Both optic discs are swollen.",
+          n: "Anterior third ventricle at the foramen of Monro",
+          e: "Positional headache with raised intracranial pressure points to a mass that blocks cerebrospinal fluid flow intermittently. The classic one is a colloid cyst in the anterior roof of the third ventricle, which obstructs both foramina of Monro.",
+          a: "The target is on the midline. This condition can cause sudden deterioration." } },
+  { id: "cc_body", c: [0, -10, 24], r: 8,
+    th: { v: "ชายอายุ 48 ปี หลังเส้นเลือดสมองตีบ เมื่อหลับตาแล้ววางของในมือซ้าย บอกชื่อของไม่ได้ทั้งที่ใช้ของนั้นได้ถูกต้อง มือซ้ายทำตามคำสั่งที่พูดไม่ได้และบางครั้งขยับขัดกับมือขวาเอง มือขวาปกติทุกอย่าง",
+          n: "ลำตัวของ corpus callosum",
+          e: "ข้อมูลจากมือซ้ายเข้าซีกขวา แต่ส่งข้ามไปยังบริเวณภาษาในซีกซ้ายไม่ได้ จึงบอกชื่อของไม่ได้ และคำสั่งที่ซีกซ้ายเข้าใจก็ส่งไปสั่งมือซ้ายไม่ได้ เป็นกลุ่มอาการขาดการเชื่อมต่อของ corpus callosum",
+          a: "หลอดเลือด: anterior cerebral artery (แขนง pericallosal) เป้าหมายอยู่แนวกลาง" },
+    en: { v: "After a stroke, a 48-year-old man cannot name objects placed in his left hand with eyes closed, though he uses them correctly. The left hand cannot follow spoken commands and sometimes acts against the right hand. The right hand is normal in every way.",
+          n: "Body of the corpus callosum",
+          e: "Information from the left hand reaches the right hemisphere but cannot cross to the language areas on the left, so the object cannot be named. Commands understood by the left hemisphere cannot reach the left hand. This is a callosal disconnection syndrome.",
+          a: "Vessel: anterior cerebral artery (pericallosal branch). The target is on the midline." } },
+  { id: "cpm", c: [0, -24, -34], r: 8,
+    th: { v: "หญิงอายุ 46 ปี ดื่มสุราเรื้อรัง มาด้วยโซเดียมในเลือด 104 ได้รับการแก้ไขขึ้นเป็น 128 ภายในหนึ่งวัน อีกสี่วันต่อมาพูดไม่ชัด กลืนลำบาก แขนขาอ่อนแรงทั้งสี่ ต่อมาขยับได้เพียงกลอกตาขึ้นลง",
+          n: "ส่วนกลางของฐานพอนส์ (central pontine myelinolysis)",
+          e: "การแก้โซเดียมต่ำเรื้อรังเร็วเกินไปทำให้ปลอกไมอีลินตรงกลางฐานพอนส์ถูกทำลาย ทางเดิน corticospinal และ corticobulbar ทั้งสองข้างเสีย จึงอ่อนแรงทั้งสี่ระยางค์ พูดและกลืนไม่ได้ รุนแรงสุดเป็น locked-in syndrome",
+          a: "เรียกรวมว่า osmotic demyelination syndrome เป้าหมายอยู่แนวกลาง" },
+    en: { v: "A 46-year-old woman with chronic alcohol use presents with a serum sodium of 104, corrected to 128 within a day. Four days later she has slurred speech, difficulty swallowing and weakness of all four limbs. Soon she can only move her eyes up and down.",
+          n: "Central basis pontis (central pontine myelinolysis)",
+          e: "Correcting chronic hyponatraemia too fast destroys myelin in the centre of the basis pontis. Both corticospinal and corticobulbar tracts fail, causing quadriparesis with loss of speech and swallowing, and at worst locked-in syndrome.",
+          a: "The broader term is osmotic demyelination syndrome. The target is on the midline." } },
+  { id: "mg", c: [7, -28, -40], r: 5,
+    th: { v: "ชายอายุ 71 ปี หน้าซีกขวาอ่อนแรงทั้งซีกรวมหน้าผาก ตาขวากลอกออกด้านนอกไม่ได้ ร่วมกับแขนขาซ้ายอ่อนแรง",
+          n: "พอนส์ส่วนล่างด้านหน้า ซีกขวา (กลุ่มอาการ Millard-Gubler)",
+          e: "อัมพาตหน้าแบบเซลล์ประสาทสั่งการตัวล่างและตากลอกออกไม่ได้ข้างเดียวกัน ร่วมกับอ่อนแรงครึ่งซีกด้านตรงข้าม ชี้ไปที่พอนส์ส่วนล่างด้านหน้า ซึ่งเส้นใยประสาทสมองคู่ที่ 6 และ 7 วิ่งผ่านใกล้ทางเดิน corticospinal ก่อนที่ทางเดินนี้จะไขว้",
+          a: "อาการประสาทสมองข้างหนึ่งร่วมกับอ่อนแรงอีกข้าง บอกว่ารอยโรคอยู่ที่ก้านสมองข้างเดียวกับประสาทสมองที่เสีย" },
+    en: { v: "A 71-year-old man has weakness of the whole right side of the face including the forehead, and the right eye cannot abduct. His left arm and leg are weak.",
+          n: "Right ventral caudal pons (Millard-Gubler syndrome)",
+          e: "A lower motor neuron facial palsy and abduction failure on one side, with hemiparesis on the other, point to the ventral caudal pons. The sixth and seventh nerve fascicles pass close to the corticospinal tract there, before that tract crosses.",
+          a: "A cranial nerve sign on one side with weakness on the other places the lesion in the brainstem on the side of the cranial nerve." } },
+  { id: "medmed", c: [3, -36, -56], r: 4,
+    th: { v: "หญิงอายุ 64 ปี แขนขาซ้ายอ่อนแรงโดยหน้าปกติ เสียการรับรู้ตำแหน่งข้อและการสั่นที่แขนขาซ้าย แต่รับความเจ็บและอุณหภูมิได้ปกติ เมื่อแลบลิ้น ลิ้นเฉไปทางขวา",
+          n: "เมดัลลาด้านใน ซีกขวา (กลุ่มอาการ Dejerine)",
+          e: "เมดัลลาด้านในมี pyramid, medial lemniscus และเส้นใยประสาทสมองคู่ที่ 12 เรียงอยู่ใกล้แนวกลาง รอยโรคจึงให้อ่อนแรงและเสียการรับรู้ตำแหน่งข้อด้านตรงข้าม ร่วมกับลิ้นอ่อนแรงข้างเดียวกันซึ่งเฉเข้าหารอยโรค ทางเดิน spinothalamic อยู่ด้านข้างจึงไม่เสีย",
+          a: "หลอดเลือด: anterior spinal artery หรือแขนงของ vertebral artery เป้าหมายนี้เล็กและอยู่ชิดแนวกลาง" },
+    en: { v: "A 64-year-old woman has weakness of the left arm and leg with a normal face. Joint position and vibration sense are lost in the left limbs, but pain and temperature are normal. On protrusion her tongue deviates to the right.",
+          n: "Right medial medulla (Dejerine syndrome)",
+          e: "The medial medulla holds the pyramid, the medial lemniscus and the twelfth nerve fascicles close to the midline. A lesion gives contralateral weakness and proprioceptive loss with ipsilateral tongue weakness, and the tongue deviates toward the lesion. The spinothalamic tract lies laterally and is spared.",
+          a: "Vessel: anterior spinal artery or branches of the vertebral artery. This target is small and close to the midline." } },
+  { id: "aica", c: [15, -34, -36], r: 6,
+    th: { v: "ชายอายุ 62 ปี เวียนศีรษะบ้านหมุนและอาเจียนทันที หูขวาดับและมีเสียงในหู หน้าซีกขวาอ่อนแรงทั้งซีกและชา แขนขาซ้ายชาต่อความเจ็บและอุณหภูมิ แขนขาขวาเซ",
+          n: "พอนส์ด้านข้างส่วนล่างและ middle cerebellar peduncle ซีกขวา",
+          e: "คล้ายกลุ่มอาการ Wallenberg แต่มีหูดับและหน้าอ่อนแรงข้างเดียวกัน ซึ่งบอกว่าระดับอยู่ที่พอนส์ด้านข้างส่วนล่าง บริเวณนิวเคลียสคู่ที่ 7 และ 8 หูดับเกิดจากหลอดเลือดที่เลี้ยงหูชั้นในแยกออกจากหลอดเลือดเส้นเดียวกัน",
+          a: "หลอดเลือด: anterior inferior cerebellar artery ขวา" },
+    en: { v: "A 62-year-old man has sudden vertigo and vomiting. The right ear is deaf with tinnitus, the whole right face is weak and numb, pain and temperature are reduced in the left arm and leg, and the right limbs are ataxic.",
+          n: "Right lateral caudal pons and middle cerebellar peduncle",
+          e: "This resembles Wallenberg syndrome, but deafness and facial weakness on the same side place the level in the lateral caudal pons, at the seventh and eighth nerve nuclei. Deafness occurs because the artery to the inner ear arises from the same vessel.",
+          a: "Vessel: right anterior inferior cerebellar artery" } },
+  { id: "cb_hemi_l", c: [-30, -66, -34], r: 14,
+    th: { v: "หญิงอายุ 55 ปี มือซ้ายเอื้อมหยิบของพลาดเป้าและสั่นมากขึ้นเมื่อใกล้ถึงเป้า ทำมือคว่ำหงายสลับเร็วๆ ด้วยมือซ้ายไม่ได้ เดินเซไปทางซ้าย แขนขวาปกติ กำลังกล้ามเนื้อดีทั้งสองข้าง",
+          n: "ซีกสมองน้อยด้านซ้าย",
+          e: "เอื้อมพลาดเป้า สั่นเมื่อใกล้ถึงเป้า และทำการเคลื่อนไหวสลับเร็วไม่ได้ของแขนขาข้างเดียว ชี้ไปที่ซีกสมองน้อยข้างเดียวกัน เพราะทางเดินจากสมองน้อยไขว้สองครั้ง ผลจึงตกอยู่ที่ร่างกายข้างเดียวกับรอยโรค",
+          a: "ต่างจากรอยโรคซีกสมองใหญ่ซึ่งให้อาการด้านตรงข้าม" },
+    en: { v: "A 55-year-old woman overshoots when reaching with her left hand, with a tremor that grows as she nears the target. She cannot do rapid alternating movements with the left hand and veers to the left when walking. The right arm is normal and strength is full on both sides.",
+          n: "Left cerebellar hemisphere",
+          e: "Dysmetria, intention tremor and dysdiadochokinesia in the limbs of one side point to the cerebellar hemisphere on the same side. Cerebellar pathways cross twice, so the deficit ends up ipsilateral to the lesion.",
+          a: "This differs from a cerebral hemisphere lesion, which gives contralateral signs." } },
+  { id: "tonsil", c: [0, -56, -58], r: 7,
+    th: { v: "หญิงอายุ 29 ปี ปวดท้ายทอยเป็นพักสั้นๆ ทุกครั้งที่ไอ จาม หรือเบ่ง ตรวจพบตากระตุกลงล่าง ชัดขึ้นเมื่อมองลงด้านข้าง เดินต่อเท้าเซเล็กน้อย",
+          n: "Cerebellar tonsil และรอยต่อสมองกับไขสันหลัง (Chiari malformation ชนิดที่ 1)",
+          e: "ปวดท้ายทอยเมื่อไอหรือเบ่งร่วมกับตากระตุกลงล่าง (downbeat nystagmus) ชี้ไปที่รอยต่อระหว่างเมดัลลากับไขสันหลังส่วนคอ ซึ่งพบได้เมื่อ cerebellar tonsil เคลื่อนลงผ่าน foramen magnum",
+          a: "เป้าหมายอยู่แนวกลาง ส่วนล่างสุดของสมองน้อย ควรตรวจหาโพรงน้ำในไขสันหลังร่วมด้วย" },
+    en: { v: "A 29-year-old woman has brief occipital headaches every time she coughs, sneezes or strains. She has downbeat nystagmus that is clearer on looking down and to the side, and mild unsteadiness on tandem walking.",
+          n: "Cerebellar tonsils and craniocervical junction (Chiari I malformation)",
+          e: "Cough headache with downbeat nystagmus points to the junction of the medulla and cervical cord, as happens when the cerebellar tonsils descend through the foramen magnum.",
+          a: "The target is on the midline at the lowest part of the cerebellum. Look for a syrinx in the spinal cord as well." } },
+  { id: "uncus_l", c: [-24, -4, -24], r: 8,
+    th: { v: "ชายอายุ 41 ปี ได้กลิ่นยางไหม้ขึ้นมาเองครั้งละไม่ถึงนาที ตามด้วยความรู้สึกกลัวและเหม่อไม่ตอบสนอง หลังมีอาการนึกคำพูดไม่ออกและพูดติดขัดอยู่ราวสิบนาที",
+          n: "Uncus และ amygdala ซีกซ้าย",
+          e: "ออร่าเป็นกลิ่นที่ไม่มีอยู่จริง เกิดจากจุดกำเนิดชักที่ uncus และ amygdala ในกลีบขมับด้านในส่วนหน้า ซึ่งอยู่ติดกับคอร์เทกซ์รับกลิ่น ภาวะพูดไม่ออกหลังชักบ่งว่าเป็นซีกเด่น",
+          a: "เรียกว่า uncinate fits ควรตรวจ MRI หาก้อนในกลีบขมับส่วนหน้า" },
+    en: { v: "A 41-year-old man has spells of smelling burning rubber for under a minute, followed by fear and unresponsive staring. For about ten minutes afterwards he struggles to find words and speaks haltingly.",
+          n: "Left uncus and amygdala",
+          e: "An aura of a smell that is not there comes from a seizure focus in the uncus and amygdala of the anterior mesial temporal lobe, next to olfactory cortex. Speech difficulty after the seizure suggests the dominant hemisphere.",
+          a: "These are called uncinate fits. MRI should look for a mass in the anterior temporal lobe." } },
+  { id: "v4_r", c: [26, -74, -10], r: 9,
+    th: { v: "หญิงอายุ 60 ปี บอกว่าของที่อยู่ด้านซ้ายกลายเป็นสีเทาเหมือนภาพขาวดำ ขณะที่ด้านขวายังเห็นสีปกติ อ่านตัวอักษรและเห็นรูปร่างของวัตถุทางซ้ายได้ชัด",
+          n: "คอร์เทกซ์ท้ายทอยด้านล่าง ซีกขวา (lingual และ fusiform gyrus ส่วนหลัง)",
+          e: "การมองไม่เห็นสีในลานสายตาครึ่งเดียวโดยยังเห็นรูปร่างชัด คือ hemiachromatopsia เกิดจากรอยโรคของบริเวณประมวลผลสีที่ผิวล่างของกลีบท้ายทอยด้านตรงข้าม",
+          a: "มักพบร่วมกับลานสายตาส่วนบนด้านเดียวกันเสีย เพราะบริเวณนี้อยู่ใต้ calcarine sulcus" },
+    en: { v: "A 60-year-old woman says everything on her left has turned grey, like a black and white picture, while the right side keeps its colour. She can still read letters and see shapes clearly on the left.",
+          n: "Right ventral occipital cortex (lingual and posterior fusiform gyri)",
+          e: "Loss of colour in one half of the visual field with preserved form is hemiachromatopsia. It follows a lesion of the colour processing area on the undersurface of the opposite occipital lobe.",
+          a: "It often comes with an upper quadrant defect on the same side, because this area lies below the calcarine sulcus." } },
+  { id: "acc", c: [0, 26, 24], r: 10,
+    th: { v: "ชายอายุ 54 ปี หลังหลอดเลือดโป่งพองแตก ลืมตาและมองตามคนได้ แต่ไม่พูด ไม่ขยับ ไม่กินเอง ไม่แสดงอารมณ์ เมื่อกระตุ้นแรงๆ ตอบได้คำสองคำและขยับแขนขาได้ครบทุกข้าง",
+          n: "Anterior cingulate และกลีบหน้าด้านใน ทั้งสองข้าง",
+          e: "ผู้ป่วยตื่นแต่ไม่ริเริ่มพูดหรือเคลื่อนไหว ทั้งที่ทางเดินสั่งการยังดี คือ akinetic mutism เกิดจากรอยโรคสองข้างของ anterior cingulate ซึ่งขับแรงจูงใจและการริเริ่ม",
+          a: "หลอดเลือด: anterior cerebral artery ทั้งสองข้าง มักตามหลังหลอดเลือดโป่งพองที่ anterior communicating artery เป้าหมายคร่อมแนวกลาง" },
+    en: { v: "After an aneurysm rupture, a 54-year-old man opens his eyes and follows people with them, but does not speak, move, eat or show emotion. With strong prompting he says a word or two and moves all four limbs.",
+          n: "Both anterior cingulate gyri and medial frontal lobes",
+          e: "A patient who is awake but initiates no speech or movement, with intact motor pathways, has akinetic mutism. It follows bilateral damage to the anterior cingulate, which drives motivation and initiation.",
+          a: "Vessel: both anterior cerebral arteries, often after an anterior communicating artery aneurysm. The target spans the midline." } },
+  { id: "caudate_l", c: [-12, 12, 8], r: 7,
+    th: { v: "หญิงอายุ 63 ปี ญาติสังเกตว่าเฉยชาลงทันที นั่งนิ่งได้ทั้งวัน ไม่เริ่มสนทนาเอง ตอบคำถามช้าและสั้น บอกชื่อสัตว์ได้เพียงสี่ชนิดในหนึ่งนาที มีแขนขวาอ่อนแรงเล็กน้อยที่หายในสองวัน",
+          n: "หัวของ caudate nucleus ซีกซ้าย",
+          e: "หัวของ caudate เป็นส่วนของวงจรระหว่างกลีบหน้ากับ basal ganglia รอยโรคเฉียบพลันจึงให้อาการเฉยชา ขาดการริเริ่ม และความคล่องทางภาษาลดลง คล้ายรอยโรคกลีบหน้า อ่อนแรงเล็กน้อยเกิดจาก anterior limb ของ internal capsule ที่อยู่ติดกัน",
+          a: "หลอดเลือด: recurrent artery of Heubner หรือแขนง lenticulostriate ด้านใน" },
+    en: { v: "A 63-year-old woman suddenly becomes apathetic. She sits still all day, starts no conversation and answers slowly and briefly. She names only four animals in a minute. Mild right arm weakness clears in two days.",
+          n: "Head of the left caudate nucleus",
+          e: "The caudate head is part of the frontal-basal ganglia circuits, so an acute lesion gives apathy, loss of initiative and reduced verbal fluency, much like a frontal lesion. The mild weakness comes from the adjacent anterior limb of the internal capsule.",
+          a: "Vessel: recurrent artery of Heubner or medial lenticulostriate branches" } },
+  { id: "ap", c: [0, -45, -54], r: 4,
+    th: { v: "หญิงอายุ 36 ปี สะอึกและอาเจียนไม่หยุดมาสามสัปดาห์ ส่องกล้องทางเดินอาหารปกติ ให้ยาแก้อาเจียนไม่ดีขึ้น หกเดือนก่อนเคยตามัวข้างหนึ่งแล้วดีขึ้นเอง",
+          n: "Area postrema ที่เมดัลลาด้านหลัง",
+          e: "สะอึกหรืออาเจียนไม่หยุดที่หาสาเหตุทางเดินอาหารไม่พบ คือ area postrema syndrome ซึ่งเป็นอาการหลักอย่างหนึ่งของ NMOSD บริเวณนี้อยู่ที่พื้นส่วนล่างของโพรงสมองที่สี่ มี AQP4 มาก และไม่มี blood-brain barrier",
+          a: "ควรตรวจ AQP4-IgG เป้าหมายอยู่แนวกลางและมีขนาดเล็ก" },
+    en: { v: "A 36-year-old woman has had hiccups and vomiting without relief for three weeks. Endoscopy is normal and antiemetics do not help. Six months ago she had blurred vision in one eye that improved on its own.",
+          n: "Area postrema in the dorsal medulla",
+          e: "Intractable hiccups or vomiting with no gastrointestinal cause is area postrema syndrome, a core feature of NMOSD. The area lies in the lower floor of the fourth ventricle, is rich in AQP4 and has no blood-brain barrier.",
+          a: "Test for AQP4-IgG. The target is on the midline and small." } },
+  { id: "hypothal", c: [0, -4, -10], r: 6,
+    th: { v: "หญิงอายุ 33 ปี เป็น NMOSD มีอาการง่วงมากผิดปกติ หลับได้วันละสิบหกชั่วโมง ร่วมกับโซเดียมในเลือดต่ำ อุณหภูมิกายต่ำ และกินจุขึ้น",
+          n: "ไฮโปทาลามัส",
+          e: "ง่วงมากผิดปกติร่วมกับความผิดปกติของสมดุลน้ำ อุณหภูมิ และความอยากอาหาร ชี้ไปที่ไฮโปทาลามัสรอบโพรงสมองที่สาม ซึ่งเป็นตำแหน่งที่มี AQP4 มาก เป็นกลุ่มอาการไดเอนเซฟาลอนของ NMOSD",
+          a: "เป้าหมายอยู่แนวกลาง รอบส่วนล่างของโพรงสมองที่สาม" },
+    en: { v: "A 33-year-old woman with NMOSD becomes abnormally sleepy, sleeping sixteen hours a day. She also has low serum sodium, low body temperature and an increased appetite.",
+          n: "Hypothalamus",
+          e: "Excessive sleepiness with disturbed water balance, temperature and appetite points to the hypothalamus around the third ventricle, a site rich in AQP4. This is the diencephalic syndrome of NMOSD.",
+          a: "The target is on the midline, around the lower third ventricle." } },
+  { id: "tpole_l", c: [-40, 10, -34], r: 12,
+    th: { v: "ชายอายุ 61 ปี สามปีมานี้ค่อยๆ ไม่เข้าใจความหมายของคำ เมื่อได้ยินคำว่าช้อนจะถามว่าช้อนคืออะไร เรียกสัตว์ทุกชนิดว่าหมา แต่พูดคล่อง ไวยากรณ์ถูก และจำเหตุการณ์ประจำวันได้ดี",
+          n: "ขั้วกลีบขมับซ้าย (anterior temporal lobe)",
+          e: "การสูญเสียความรู้เรื่องความหมายของคำและสิ่งของ โดยพูดคล่องและความจำเหตุการณ์ยังดี คือ primary progressive aphasia ชนิด semantic ซึ่งมีการฝ่อเด่นที่กลีบขมับส่วนหน้า ข้างซ้ายมากกว่า",
+          a: "เป็นโรคในกลุ่ม frontotemporal lobar degeneration ไม่ใช่โรคหลอดเลือดสมอง" },
+    en: { v: "Over three years a 61-year-old man has slowly lost the meaning of words. On hearing the word spoon he asks what a spoon is, and he calls every animal a dog. His speech is fluent and grammatical and he remembers daily events well.",
+          n: "Left temporal pole (anterior temporal lobe)",
+          e: "Loss of knowledge about words and objects, with fluent speech and good memory for events, is the semantic variant of primary progressive aphasia. Atrophy is centred on the anterior temporal lobes, more on the left.",
+          a: "This belongs to the frontotemporal lobar degenerations and is not a stroke syndrome." } },
+  { id: "pica_r", c: [22, -64, -48], r: 12,
+    th: { v: "ชายอายุ 58 ปี เวียนศีรษะบ้านหมุนทันที อาเจียน ยืนเองไม่ได้และล้มไปทางขวา การได้ยินปกติ หน้าไม่ชา กลืนได้ปกติ ตรวจพบตากระตุกเปลี่ยนทิศตามทิศที่มอง และมือขวาเอื้อมพลาดเป้า",
+          n: "ซีกสมองน้อยด้านล่าง ข้างขวา",
+          e: "เวียนศีรษะเฉียบพลันที่เลียนแบบโรคหูชั้นใน แต่ยืนไม่ได้เลย ตากระตุกเปลี่ยนทิศ และเอื้อมพลาดเป้าข้างเดียว ชี้ไปที่สมองน้อยส่วนล่างข้างเดียวกัน เมื่อไม่มีอาการของก้านสมองด้านข้าง รอยโรคอยู่ที่สมองน้อยอย่างเดียว",
+          a: "หลอดเลือด: posterior inferior cerebellar artery ขวา ต้องเฝ้าระวังสมองน้อยบวมกดก้านสมอง" },
+    en: { v: "A 58-year-old man has sudden vertigo and vomiting. He cannot stand unaided and falls to the right. Hearing is normal, the face is not numb and he swallows normally. He has direction-changing nystagmus and the right hand overshoots its target.",
+          n: "Right inferior cerebellar hemisphere",
+          e: "Acute vertigo that mimics an inner ear disorder, but with inability to stand, direction-changing nystagmus and one-sided dysmetria, points to the inferior cerebellum on the same side. With no lateral brainstem signs, the lesion is in the cerebellum alone.",
+          a: "Vessel: right posterior inferior cerebellar artery. Watch for cerebellar swelling that compresses the brainstem." } },
+  { id: "nodulus", c: [0, -56, -34], r: 6,
+    th: { v: "หญิงอายุ 44 ปี เป็นโรคปลอกประสาทเสื่อมแข็ง มองเห็นภาพสั่น ตรวจพบตากระตุกแนวนอนที่เปลี่ยนทิศเองทุกราวสองนาที แม้ตามองตรงอยู่กับที่",
+          n: "Nodulus ของสมองน้อย",
+          e: "ตากระตุกแนวนอนที่กลับทิศเป็นรอบ คือ periodic alternating nystagmus เกิดจากรอยโรคของ nodulus และ uvula ซึ่งควบคุมกลไกเก็บความเร็วของระบบการทรงตัว",
+          a: "เป้าหมายอยู่แนวกลาง ที่หลังคาส่วนล่างของโพรงสมองที่สี่ อาการนี้ตอบสนองต่อ baclofen" },
+    en: { v: "A 44-year-old woman with multiple sclerosis complains that the world jiggles. She has horizontal nystagmus that reverses direction on its own about every two minutes, even with her eyes held straight ahead.",
+          n: "Cerebellar nodulus",
+          e: "Horizontal nystagmus that reverses in cycles is periodic alternating nystagmus. It follows a lesion of the nodulus and uvula, which control the velocity storage mechanism of the vestibular system.",
+          a: "The target is on the midline in the lower roof of the fourth ventricle. This sign responds to baclofen." } },
+  { id: "splenium", c: [0, -40, 16], r: 8,
+    th: { v: "ชายอายุ 68 ปี ตื่นมาอ่านหนังสือพิมพ์ไม่ออก แต่เขียนได้ปกติ และอ่านสิ่งที่ตัวเองเพิ่งเขียนไม่ได้ ตรวจพบลานสายตาครึ่งขวาเสีย MRI พบสมองขาดเลือดที่กลีบท้ายทอยซ้าย ให้ชี้โครงสร้างอีกแห่งที่ต้องเสียร่วมด้วยจึงอธิบายอาการนี้ได้",
+          n: "Splenium ของ corpus callosum",
+          e: "กลีบท้ายทอยซ้ายเสียทำให้เห็นได้เฉพาะลานสายตาซ้ายซึ่งเข้าซีกขวา เมื่อ splenium เสียด้วย ข้อมูลภาพจากซีกขวาข้ามไปยังบริเวณภาษาในซีกซ้ายไม่ได้ จึงอ่านไม่ออก ส่วนการเขียนยังดีเพราะบริเวณภาษาเองไม่เสีย เรียก alexia without agraphia",
+          a: "หลอดเลือด: posterior cerebral artery ซ้าย เป้าหมายอยู่แนวกลาง" },
+    en: { v: "A 68-year-old man wakes unable to read the newspaper. He writes normally but cannot read what he has just written. He has a right homonymous hemianopia and MRI shows a left occipital infarct. Mark the other structure that must also be damaged to explain this.",
+          n: "Splenium of the corpus callosum",
+          e: "With the left occipital lobe lost, he sees only the left field, which reaches the right hemisphere. When the splenium is also damaged, that visual information cannot cross to the left language areas, so he cannot read. Writing survives because the language areas are intact. This is alexia without agraphia.",
+          a: "Vessel: left posterior cerebral artery. The target is on the midline." } },
+  { id: "occpole_r", c: [14, -98, 2], r: 8,
+    th: { v: "หญิงอายุ 59 ปี บอกว่าเวลามองหน้าคน ครึ่งซ้ายของใบหน้าตรงจุดที่จ้องหายไป ตรวจลานสายตาพบจุดบอดเล็กๆ ชิดจุดกลางภาพทางด้านซ้าย เหมือนกันทั้งสองตา ลานสายตารอบนอกปกติ",
+          n: "ขั้วกลีบท้ายทอยขวา",
+          e: "ภาพจากจุดกลางของจอตาไปแสดงที่ปลายหลังสุดของคอร์เทกซ์การมองเห็น รอยโรคเล็กๆ ที่ขั้วกลีบท้ายทอยจึงให้จุดบอดกลางภาพแบบเหมือนกันสองตาด้านตรงข้าม โดยลานสายตารอบนอกปกติ",
+          a: "ตรงข้ามกับเคส calcarine ที่จุดกลางภาพยังเห็น เพราะขั้วกลีบท้ายทอยมักได้เลือดจากสองทาง" },
+    en: { v: "A 59-year-old woman says that when she looks at a face, its left half vanishes right where she is looking. Field testing shows a small defect next to fixation on the left, identical in both eyes. The peripheral fields are normal.",
+          n: "Right occipital pole",
+          e: "Central vision is represented at the very back of the visual cortex. A small lesion of the occipital pole gives a contralateral homonymous central scotoma with normal peripheral fields.",
+          a: "This is the reverse of the calcarine case, where central vision is spared because the occipital pole often has a dual blood supply." } },
+  { id: "putamen_r", c: [28, -6, 4], r: 8,
+    th: { v: "ชายอายุ 24 ปี เคยมีเส้นเลือดสมองตีบตอนอายุหกขวบและฟื้นจนเดินได้ปกติ สองปีหลังจากนั้นเริ่มมีแขนและขาซ้ายเกร็งบิดผิดรูปค้างอยู่ เป็นมากขึ้นเมื่อพยายามใช้งาน กำลังกล้ามเนื้อและการรับความรู้สึกปกติ",
+          n: "Putamen ซีกขวา",
+          e: "การเกร็งบิดค้างของร่างกายครึ่งซีก (hemidystonia) มักมีรอยโรคเชิงโครงสร้างที่ basal ganglia ด้านตรงข้าม โดยเฉพาะ putamen และมักเกิดช้ากว่าเหตุการณ์ตั้งต้นเป็นเดือนหรือปี",
+          a: "เทียบกับเคส hemiballismus ซึ่งรอยโรคอยู่ที่ subthalamic nucleus" },
+    en: { v: "A 24-year-old man had a stroke at age six and recovered to walk normally. Two years after it, his left arm and leg began to twist into sustained abnormal postures, worse when he tries to use them. Strength and sensation are normal.",
+          n: "Right putamen",
+          e: "Sustained twisting postures of one side of the body, hemidystonia, usually reflect a structural lesion of the opposite basal ganglia, especially the putamen. Onset is often delayed by months or years after the original event.",
+          a: "Compare the hemiballismus case, where the lesion is in the subthalamic nucleus." } },
+  { id: "fcoll_r", c: [4, -38, -36], r: 4,
+    th: { v: "หญิงอายุ 30 ปี เป็นโรคปลอกประสาทเสื่อมแข็ง หน้าซีกขวาอ่อนแรงทั้งซีกรวมหน้าผาก และกลอกตาทั้งสองข้างไปทางขวาไม่ได้ กลอกไปทางซ้ายได้ปกติ แขนขามีแรงดี",
+          n: "Facial colliculus ข้างขวา ที่พื้นโพรงสมองที่สี่ (พอนส์ด้านหลัง)",
+          e: "เส้นใยประสาทสมองคู่ที่ 7 อ้อมรอบนิวเคลียสคู่ที่ 6 เกิดเป็นปุ่ม facial colliculus รอยโรคเล็กๆ ตรงนี้จึงให้อัมพาตหน้าแบบตัวล่าง ร่วมกับมองไปด้านเดียวกันไม่ได้ทั้งสองตา เพราะนิวเคลียสคู่ที่ 6 สั่งการมองแนวนอนไปข้างเดียวกัน",
+          a: "ต่างจากเส้นประสาทคู่ที่ 6 เสีย ซึ่งเสียเฉพาะตาข้างนั้น และต่างจาก Millard-Gubler ตรงที่ไม่มีอ่อนแรงครึ่งซีก เป้าหมายนี้เล็กและอยู่ชิดแนวกลาง" },
+    en: { v: "A 30-year-old woman with multiple sclerosis has weakness of the whole right face including the forehead, and neither eye can look to the right. Gaze to the left is normal and limb power is full.",
+          n: "Right facial colliculus in the floor of the fourth ventricle (dorsal pons)",
+          e: "The seventh nerve fibres loop around the sixth nerve nucleus and form the facial colliculus. A small lesion here gives a lower motor neuron facial palsy with loss of gaze to the same side in both eyes, because the sixth nucleus drives horizontal gaze to its own side.",
+          a: "A sixth nerve lesion affects only that eye, and Millard-Gubler syndrome adds a hemiparesis. This target is small and close to the midline." } },
+  { id: "phg_r", c: [26, -40, -10], r: 9,
+    th: { v: "ชายอายุ 66 ปี หลงทางในหมู่บ้านที่อยู่มายี่สิบปี จำอาคารและทางแยกที่คุ้นเคยไม่ได้ วาดแผนผังบ้านตัวเองไม่ได้ แต่จำหน้าคน ชื่อคน และเหตุการณ์ได้ดี ตรวจพบลานสายตาส่วนบนด้านซ้ายเสีย",
+          n: "Parahippocampal gyrus ส่วนหลัง ซีกขวา",
+          e: "การหลงทางในที่คุ้นเคยเพราะจำสถานที่และจุดสังเกตไม่ได้ เกิดจากรอยโรคของ parahippocampal gyrus ส่วนหลังและ lingual gyrus ที่อยู่ติดกัน มักเป็นข้างขวา",
+          a: "หลอดเลือด: posterior cerebral artery ขวา" },
+    en: { v: "A 66-year-old man gets lost in the neighbourhood where he has lived for twenty years. He no longer recognises familiar buildings and junctions and cannot draw a plan of his own house, yet he remembers faces, names and events well. He has a left upper quadrant field defect.",
+          n: "Right posterior parahippocampal gyrus",
+          e: "Getting lost in familiar surroundings because places and landmarks are no longer recognised is topographical disorientation. It follows a lesion of the posterior parahippocampal gyrus and the adjacent lingual gyrus, usually on the right.",
+          a: "Vessel: right posterior cerebral artery" } },
+];
+
+// ---------- interface text ----------
+const UI = {
+  th: {
+    title: ["ฝึกหาตำแหน่ง", "รอยโรค"], sub: "อ่านอาการ แล้วคลิกบน MRI ว่ารอยโรคควรอยู่ตรงไหน",
+    lang: "English", mode: "โหมด", cases: "เคส", casehead: "เคส",
+    practice: ["ฝึกจริง", "จากอาการ หาตำแหน่ง"], find: ["หารอยโรค", "มีรอยโรคจำลองซ่อนในภาพ"], learn: ["เรียนรู้", "เห็นรอยโรคและคำอธิบาย"],
+    findV: "ในภาพ MRI ชุดนี้มีรอยโรคจำลองหนึ่งจุด เป็นบริเวณสัญญาณต่ำ (สีเข้มกว่าเนื้อสมองรอบข้าง) ไล่ดูทุกระดับในทั้งสามระนาบ แล้วคลิกที่รอยโรค ก่อนกดตรวจ ลองทายว่าผู้ป่วยจะมีอาการอะไร",
+    findAsk: "รอยโรคอยู่ตรงไหน คลิกที่จุดที่ผิดปกติ", findAfter: "อาการที่คาดว่าจะพบจากรอยโรคนี้",
+    waitFind: "หาบริเวณที่สัญญาณผิดปกติ คลิกที่จุดนั้น แล้วกดตรวจคำตอบ",
+    legX: "รอยโรคจำลอง (สัญญาณต่ำบน T1)",
+    ask: "รอยโรคควรอยู่ที่ไหน คลิกบนภาพระนาบใดก็ได้",
+    yourpoint: "จุดที่คุณเลือก", coord: "พิกัด MNI (มม.)", sideof: "ด้านของผู้ป่วย",
+    left: "ซ้าย", right: "ขวา", mid: "แนวกลาง", none: "ยังไม่ได้เลือก",
+    check: "ตรวจคำตอบ", goto: "ไปที่เป้า", retry: "ลองใหม่", next: "เคสถัดไป", rand: "สุ่มเคส",
+    result: "ผล", wait: "เลือกจุดบนภาพ แล้วกดตรวจคำตอบ", waitLearn: "โหมดเรียนรู้: บริเวณสีเหลืองคือเป้าหมาย คลิกเพื่อวัดระยะ",
+    hit: "ตรงเป้า", near: "ใกล้เป้า", side: "ผิดข้าง", miss: "ยังไม่ตรง",
+    sideMsg: "ระดับถูกแล้ว แต่อยู่คนละซีกกับรอยโรค ทบทวนว่าอาการนี้มาจากซีกเดียวกันหรือซีกตรงข้ามกับด้านที่มีอาการ",
+    dist: (d, r) => `ห่างจากศูนย์กลางเป้า ${d} มม. · รัศมีเป้า ${r} มม.`,
+    score: (h, n, t) => `ตรงเป้า <b>${h}</b> · ใกล้ <b>${n}</b> · ทำแล้ว <b>${t}</b>/${CASES.length}`,
+    ax: "Axial", co: "Coronal", sa: "Sagittal",
+    hint: "ภาพแสดงแบบรังสีวิทยา: ด้านซ้ายของภาพคือด้านขวาของผู้ป่วย · เลื่อนแถบหรือหมุนล้อเมาส์เพื่อเปลี่ยนระดับ",
+    legM: "จุดที่คุณเลือก", legT: "บริเวณเป้าหมาย",
+    loading: "กำลังโหลดภาพ MRI…", loadErr: "โหลดภาพ MRI ไม่สำเร็จ ลองเปิดหน้านี้ใหม่อีกครั้ง",
+    foot1: "ใช้เพื่อการเรียนรู้เท่านั้น ไม่ใช่เครื่องมือวินิจฉัย เคสทั้งหมดเป็นเคสสมมติ ไม่มีข้อมูลหรือภาพของผู้ป่วยจริง รอยโรคที่เห็นเป็นรอยโรคจำลองที่วาดลงบนสมองแม่แบบ บริเวณเป้าหมายเป็นทรงกลมโดยประมาณ ไม่ใช่ขอบเขตกายวิภาคที่แม่นยำ",
+    foot2: 'ภาพสมอง: แม่แบบ <a href="https://www.bic.mni.mcgill.ca/ServicesAtlases/ICBM152NLin2009">MNI ICBM152 2009a Nonlinear Symmetric</a> (ค่าเฉลี่ยจากผู้ใหญ่สุขภาพดี 152 คน) © McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University',
+    foot3: "จัดทำโดย นพ. สหรัฐ อังศุมาศ · ประสาทแพทย์",
+  },
+  en: {
+    title: ["Lesion ", "Localizer"], sub: "Read the findings, then click the MRI where the lesion should be",
+    lang: "ภาษาไทย", mode: "Mode", cases: "Case", casehead: "Case",
+    practice: ["Practice", "From signs to site"], find: ["Find the lesion", "A simulated lesion is hidden"], learn: ["Learn", "Lesion and notes shown"],
+    findV: "This MRI contains one simulated lesion, an area of low signal that is darker than the surrounding brain. Go through every level in all three planes and click on it. Before you check, predict what the patient would present with.",
+    findAsk: "Where is the lesion? Click on the abnormal area.", findAfter: "Findings expected from this lesion",
+    waitFind: "Look for the area of abnormal signal, click on it, then check your answer.",
+    legX: "Simulated lesion (low signal on T1)",
+    ask: "Where is the lesion? Click on any plane.",
+    yourpoint: "Your point", coord: "MNI coordinates (mm)", sideof: "Patient side",
+    left: "Left", right: "Right", mid: "Midline", none: "Not placed yet",
+    check: "Check answer", goto: "Go to target", retry: "Try again", next: "Next case", rand: "Random case",
+    result: "Result", wait: "Place a point on the scan, then check your answer.", waitLearn: "Learn mode: the yellow region is the target. Click to measure your distance.",
+    hit: "On target", near: "Close", side: "Wrong side", miss: "Not yet",
+    sideMsg: "The level is right, but this is the opposite hemisphere. Review whether these signs arise from the same side or the opposite side.",
+    dist: (d, r) => `${d} mm from the target centre · target radius ${r} mm`,
+    score: (h, n, t) => `On target <b>${h}</b> · close <b>${n}</b> · done <b>${t}</b>/${CASES.length}`,
+    ax: "Axial", co: "Coronal", sa: "Sagittal",
+    hint: "Radiological convention: the left of the image is the patient's right · use the slider or mouse wheel to change level",
+    legM: "Your point", legT: "Target region",
+    loading: "Loading the MRI…", loadErr: "The MRI could not be loaded. Reload the page to try again.",
+    foot1: "For learning only, not a diagnostic tool. All cases are fictional and no patient data or images are used. Lesions are simulated and drawn onto the template brain. Target regions are approximate spheres, not exact anatomical boundaries.",
+    foot2: 'Brain image: <a href="https://www.bic.mni.mcgill.ca/ServicesAtlases/ICBM152NLin2009">MNI ICBM152 2009a Nonlinear Symmetric</a> template (average of 152 healthy adults) © McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University',
+    foot3: "Made by Saharat Aungsumart, MD · neurologist",
+  },
+};
+
+// ---------- state ----------
+const S = { lang: "th", mode: "practice", idx: 0, cur: [75, 92, 82], mark: null,
+            res: CASES.map(() => null), resF: CASES.map(() => null) };   // { st, d } once checked: res = practice, resF = find
+const CUR0 = [ORG[0], ORG[1] - 18, ORG[2] + 10];
+const RES = () => (S.mode === "find" ? S.resF : S.res);
+const $ = id => document.getElementById(id);
+const L = () => UI[S.lang];
+const mni = v => [v[0] - ORG[0], v[1] - ORG[1], v[2] - ORG[2]];
+const vox = m => [m[0] + ORG[0], m[1] + ORG[1], m[2] + ORG[2]];
+const clampi = (v, n) => Math.max(0, Math.min(n - 1, Math.round(v)));
+const revealed = () => S.mode === "learn" || !!RES()[S.idx];
+const lesionOn = () => S.mode === "find" || revealed();
+
+// simulated lesion: an irregular blob of reduced T1 signal around the target centre, built once per case
+const LES = {};
+function lesion(i) {
+  if (LES[i]) return LES[i];
+  const t = CASES[i], c = vox(t.c), R = Math.max(3, t.r * 0.8), pad = Math.ceil(R * 1.45), n = 2 * pad + 1;
+  const f = new Float32Array(n * n * n).fill(1);
+  let seed = i * 97 + 13;
+  const ph = [0, 0, 0].map(() => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff * 6.283; });
+  for (let z = -pad; z <= pad; z++) for (let y = -pad; y <= pad; y++) for (let x = -pad; x <= pad; x++) {
+    const d = Math.hypot(x, y, z), ux = d ? x / d : 0, uy = d ? y / d : 0, uz = d ? z / d : 0;
+    const edge = R * (1 + 0.15 * Math.sin(2.1 * ux + ph[0]) + 0.12 * Math.sin(2.6 * uy + ph[1]) + 0.1 * Math.sin(2.3 * uz + ph[2]));
+    const u = Math.max(0, Math.min(1, (edge - d) / (0.7 * R)));
+    f[(x + pad) + (y + pad) * n + (z + pad) * n * n] = 1 - 0.5 * u * u * (3 - 2 * u);
+  }
+  return (LES[i] = { o: [c[0] - pad, c[1] - pad, c[2] - pad], n, f });
+}
+
+// pure scoring: point and centre in MNI mm
+function judge(p, c, r) {
+  const d = Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]);
+  if (d <= r) return { st: "hit", d };
+  if (d <= r + NEAR_MM) return { st: "near", d };
+  const dm = Math.hypot(-p[0] - c[0], p[1] - c[1], p[2] - c[2]);
+  if (Math.abs(c[0]) > 4 && dm <= r + NEAR_MM) return { st: "side", d };
+  return { st: "miss", d };
+}
+
+// ---------- views ----------
+// each view: axes (a = horizontal voxel axis, b = vertical, n = normal), all drawn flipped so that
+// axial/coronal show the patient's right on the image left and anterior/superior at the top
+const VDEF = {
+  ax: { a: 0, b: 1, n: 2, ori: ["R", "L", "A", "P"] },
+  co: { a: 0, b: 2, n: 1, ori: ["R", "L", "S", "I"] },
+  sa: { a: 1, b: 2, n: 0, ori: ["A", "P", "S", "I"] },
+};
+const DIM = [NX, NY, NZ];
+const V = {};
+
+function buildViews() {
+  const host = $("views");
+  host.replaceChildren();
+  for (const key of ["ax", "co", "sa"]) {
+    const d = VDEF[key], w = DIM[d.a], h = DIM[d.b];
+    const sec = document.createElement("div"); sec.className = "view"; sec.dataset.v = key;
+    sec.innerHTML = `<div class="vhead"><b data-name></b><span data-pos></span></div>
+      <div class="stage"><canvas width="${w}" height="${h}" role="img"></canvas>
+        <span class="ori l">${d.ori[0]}</span><span class="ori r">${d.ori[1]}</span><span class="ori t">${d.ori[2]}</span><span class="ori b">${d.ori[3]}</span></div>
+      <div class="slice"><button type="button" data-step="-1" aria-label="-">−</button>
+        <input type="range" id="sl-${key}" min="0" max="${DIM[d.n] - 1}" step="1">
+        <button type="button" data-step="1" aria-label="+">+</button></div>`;
+    host.append(sec);
+    const cv = sec.querySelector("canvas");
+    cv.style.aspectRatio = `${w} / ${h}`;
+    const off = document.createElement("canvas"); off.width = w; off.height = h;
+    V[key] = { key, d, w, h, cv, ctx: cv.getContext("2d"), off, octx: off.getContext("2d"), img: null,
+               name: sec.querySelector("[data-name]"), pos: sec.querySelector("[data-pos]"), range: sec.querySelector("input") };
+    V[key].img = V[key].octx.createImageData(w, h);
+    wire(V[key], sec);
+  }
+  const hint = document.createElement("p"); hint.className = "hint"; hint.id = "t-hint"; host.append(hint);
+  if ("ResizeObserver" in window) new ResizeObserver(drawAll).observe(host);
+}
+
+function wire(v, sec) {
+  let down = null;
+  v.cv.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
+  v.cv.addEventListener("pointerup", e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) { down = null; return; }
+    down = null;
+    const r = v.cv.getBoundingClientRect();
+    const sx = (e.clientX - r.left) / r.width * v.w, sy = (e.clientY - r.top) / r.height * v.h;
+    const p = S.cur.slice();
+    p[v.d.a] = clampi(v.w - 1 - sx, v.w);
+    p[v.d.b] = clampi(v.h - 1 - sy, v.h);
+    S.cur = p;
+    if (!RES()[S.idx]) S.mark = p.slice();   // after a check, clicks only move the crosshair
+    refresh();
+  });
+  v.cv.addEventListener("wheel", e => { e.preventDefault(); step(v, e.deltaY > 0 ? -1 : 1); }, { passive: false });
+  v.range.addEventListener("input", () => { S.cur[v.d.n] = Number(v.range.value); refresh(); });
+  sec.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => step(v, Number(b.dataset.step))));
+}
+function step(v, k) { S.cur[v.d.n] = clampi(S.cur[v.d.n] + k, DIM[v.d.n]); refresh(); }
+
+function drawView(v) {
+  if (!VOL) return;
+  const { d, w, h } = v, n = S.cur[d.n], px = v.img.data;
+  const str = [1, NX, NX * NY];
+  const le = lesionOn() ? lesion(S.idx) : null, P = [0, 0, 0];
+  P[d.n] = n;
+  for (let y = 0; y < h; y++) {
+    const bi = h - 1 - y;
+    P[d.b] = bi;
+    for (let x = 0; x < w; x++) {
+      const ai = w - 1 - x;
+      let g = VOL[ai * str[d.a] + bi * str[d.b] + n * str[d.n]];
+      if (le && g > 30) {
+        P[d.a] = ai;
+        const lx = P[0] - le.o[0], ly = P[1] - le.o[1], lz = P[2] - le.o[2];
+        if (lx >= 0 && ly >= 0 && lz >= 0 && lx < le.n && ly < le.n && lz < le.n) g *= le.f[lx + ly * le.n + lz * le.n * le.n];
+      }
+      const o = (y * w + x) * 4;
+      px[o] = px[o + 1] = px[o + 2] = g; px[o + 3] = 255;
+    }
+  }
+  v.octx.putImageData(v.img, 0, 0);
+  // device-resolution canvas so overlays stay crisp
+  const cssW = v.cv.clientWidth || w, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = Math.max(w, Math.round(cssW * dpr)), H = Math.round(W * h / w);
+  if (v.cv.width !== W || v.cv.height !== H) { v.cv.width = W; v.cv.height = H; }
+  const c = v.ctx, k = W / w;
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+  c.drawImage(v.off, 0, 0, W, H);
+  const sx = p => (w - 1 - p[d.a] + 0.5) * k, sy = p => (h - 1 - p[d.b] + 0.5) * k;
+  // crosshair
+  c.lineWidth = Math.max(1, k * 0.35); c.strokeStyle = "rgba(160, 190, 210, .35)";
+  c.beginPath(); c.moveTo(sx(S.cur), 0); c.lineTo(sx(S.cur), H); c.moveTo(0, sy(S.cur)); c.lineTo(W, sy(S.cur)); c.stroke();
+  // target: cross-section of the sphere at this slice
+  if (revealed()) {
+    const t = CASES[S.idx], tc = vox(t.c), dz = Math.abs(n - tc[d.n]);
+    if (dz < t.r) {
+      const rr = Math.sqrt(t.r * t.r - dz * dz) * k;
+      c.beginPath(); c.arc(sx(tc), sy(tc), rr, 0, Math.PI * 2);
+      c.lineWidth = Math.max(1.5, k * 0.6); c.strokeStyle = "#f2b84b"; c.stroke();
+    }
+  }
+  // learner's point: solid on its own slice, hollow and fainter when it lies on another slice
+  if (S.mark) {
+    const dz = Math.abs(n - S.mark[d.n]);
+    c.lineWidth = Math.max(1.5, k * 0.6); c.strokeStyle = "#5ad1e6";
+    c.globalAlpha = dz === 0 ? 1 : dz <= 6 ? 0.45 : 0.18;
+    c.beginPath(); c.arc(sx(S.mark), sy(S.mark), Math.max(5, k * 2.6), 0, Math.PI * 2); c.stroke();
+    if (dz === 0) { c.fillStyle = "#5ad1e6"; c.beginPath(); c.arc(sx(S.mark), sy(S.mark), Math.max(2, k * 0.9), 0, Math.PI * 2); c.fill(); }
+    c.globalAlpha = 1;
+  }
+  const m = mni(S.cur), ax = "xyz"[d.n];
+  v.pos.textContent = `${ax} = ${m[d.n] > 0 ? "+" : ""}${m[d.n]} mm`;
+  v.range.value = n;
+}
+function drawAll() { for (const k in V) drawView(V[k]); }
+
+// ---------- panels ----------
+function sideName(x) { return Math.abs(x) <= 3 ? L().mid : x < 0 ? L().left : L().right; }
+
+function renderStatic() {
+  const t = L();
+  document.documentElement.lang = S.lang;
+  $("t-title").innerHTML = `${t.title[0]}<span>${t.title[1]}</span>`;
+  $("t-sub").textContent = t.sub; $("lang-btn").textContent = t.lang;
+  $("t-mode").textContent = t.mode; $("t-case").textContent = t.cases; $("t-casehead").textContent = t.casehead;
+  document.querySelectorAll("#mode-seg button").forEach(b => {
+    const tx = t[b.dataset.mode]; b.querySelector("span").textContent = tx[0]; b.querySelector("small").textContent = tx[1];
+    b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode));
+  });
+  $("t-yourpoint").textContent = t.yourpoint; $("t-coord").textContent = t.coord; $("t-sideof").textContent = t.sideof;
+  $("b-check").textContent = t.check; $("b-goto").textContent = t.goto; $("b-retry").textContent = t.retry; $("b-next").textContent = t.next; $("b-rand").textContent = t.rand;
+  $("t-result").textContent = t.result; $("t-leg-m").textContent = t.legM; $("t-leg-t").textContent = t.legT; $("t-leg-x").textContent = t.legX;
+  $("t-foot1").textContent = t.foot1; $("t-foot2").innerHTML = t.foot2; $("t-foot3").textContent = t.foot3;
+  if ($("t-hint")) $("t-hint").textContent = t.hint;
+  for (const k in V) { V[k].name.textContent = t[k]; V[k].cv.setAttribute("aria-label", t[k] + " MRI"); }
+  if (!VOL && !$("status").classList.contains("err")) $("status").textContent = t.loading;
+}
+
+const GLYPH = { hit: "✓", near: "≈", side: "⇄", miss: "✕" };
+function renderCases() {
+  const host = $("case-seg");
+  host.replaceChildren(...CASES.map((c, i) => {
+    const b = document.createElement("button"); b.type = "button";
+    const r = RES()[i];
+    b.dataset.st = r ? r.st : ""; b.setAttribute("aria-pressed", String(i === S.idx));
+    b.setAttribute("aria-label", `${L().casehead} ${i + 1}${r ? " · " + L()[r.st] : ""}`);
+    b.innerHTML = `${i + 1}<span class="st">${r ? GLYPH[r.st] : ""}</span>`;
+    b.addEventListener("click", () => openCase(i));
+    return b;
+  }));
+  const done = RES().filter(Boolean);
+  $("score").innerHTML = L().score(done.filter(r => r.st === "hit").length, done.filter(r => r.st === "near").length, done.length);
+}
+
+function renderPanel() {
+  const t = L(), c = CASES[S.idx], tx = c[S.lang], r = RES()[S.idx], find = S.mode === "find";
+  $("case-no").textContent = `${S.idx + 1} / ${CASES.length}`;
+  $("vignette").textContent = find && !r ? t.findV : tx.v;
+  $("ask").textContent = find ? (r ? t.findAfter : t.findAsk) : t.ask;
+  if (S.mark) { const m = mni(S.mark); $("r-coord").textContent = m.map(v => (v > 0 ? "+" : "") + v).join("  "); $("r-side").textContent = sideName(m[0]); }
+  else { $("r-coord").textContent = "–"; $("r-side").textContent = t.none; }
+  const learn = S.mode === "learn";
+  $("b-check").hidden = learn; $("b-check").disabled = !S.mark || !!r;
+  $("b-goto").hidden = !revealed(); $("b-retry").hidden = learn || !r;
+  const body = $("result-body"); body.replaceChildren();
+  const add = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; body.append(e); return e; };
+  const live = learn && S.mark ? judge(mni(S.mark), c.c, c.r) : null;
+  const shown = r || live;
+  if (shown) {
+    add("span", "verdict " + shown.st, `${GLYPH[shown.st]} ${t[shown.st]}`);
+    add("p", "dist", t.dist(shown.d.toFixed(1), c.r));
+    if (shown.st === "side") add("p", "", t.sideMsg);
+  } else add("p", "wait", learn ? t.waitLearn : find ? t.waitFind : t.wait);
+  if (revealed()) {
+    const a = document.createElement("div"); a.className = "answer"; body.append(a);
+    const h = document.createElement("h3"); h.textContent = tx.n; a.append(h);
+    const p1 = document.createElement("p"); p1.textContent = tx.e; a.append(p1);
+    const p2 = document.createElement("p"); p2.className = "alt"; p2.textContent = tx.a; a.append(p2);
+  }
+}
+function refresh() { drawAll(); renderPanel(); }
+
+function openCase(i) {
+  S.idx = i; S.mark = null;
+  if (S.mode === "learn") S.cur = vox(CASES[i].c);
+  if (S.mode === "find") S.cur = CUR0.slice();
+  renderCases(); refresh();
+}
+
+// ---------- actions ----------
+$("b-check").addEventListener("click", () => {
+  if (!S.mark || RES()[S.idx]) return;
+  const c = CASES[S.idx];
+  RES()[S.idx] = judge(mni(S.mark), c.c, c.r);
+  renderCases(); refresh();
+});
+$("b-goto").addEventListener("click", () => { S.cur = vox(CASES[S.idx].c); refresh(); });
+$("b-retry").addEventListener("click", () => { RES()[S.idx] = null; S.mark = null; renderCases(); refresh(); });
+$("b-next").addEventListener("click", () => openCase((S.idx + 1) % CASES.length));
+$("b-rand").addEventListener("click", () => {
+  const open = CASES.map((c, i) => i).filter(i => i !== S.idx && !RES()[i]);
+  const pool = open.length ? open : CASES.map((c, i) => i).filter(i => i !== S.idx);
+  openCase(pool[Math.floor(Math.random() * pool.length)]);
+});
+$("lang-btn").addEventListener("click", () => { S.lang = S.lang === "th" ? "en" : "th"; renderStatic(); renderCases(); refresh(); });
+document.querySelectorAll("#mode-seg button").forEach(b => b.addEventListener("click", () => {
+  S.mode = b.dataset.mode; S.mark = null;
+  if (S.mode === "learn") S.cur = vox(CASES[S.idx].c);
+  if (S.mode === "find") S.cur = CUR0.slice();
+  renderStatic(); renderCases(); refresh();
+}));
+
+// ---------- load the volume ----------
+async function loadVolume() {
+  const res = await fetch("/learn/lesion-localizer/brain.png");
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const bmp = await createImageBitmap(await res.blob());
+  const cv = document.createElement("canvas"); cv.width = bmp.width; cv.height = bmp.height;
+  const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(bmp, 0, 0);
+  const vol = new Uint8Array(NX * NY * NZ);
+  for (let z = 0; z < NZ; z++) {
+    const q = z % COLS, r = Math.floor(z / COLS);
+    const d = cx.getImageData(q * NX, r * NY, NX, NY).data;
+    const base = z * NX * NY;
+    for (let i = 0, n = NX * NY; i < n; i++) vol[base + i] = d[i * 4];
+  }
+  return vol;
+}
+
+renderStatic(); renderCases(); renderPanel();
+loadVolume().then(vol => {
+  VOL = vol; buildViews(); renderStatic(); refresh();
+}).catch(() => { const s = $("status"); s.classList.add("err"); s.textContent = L().loadErr; });
+</script>
+</body>
+</html>
