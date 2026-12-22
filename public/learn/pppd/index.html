@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ทำไมยังโคลงเคง ทั้งที่ตรวจปกติ (PPPD) | สหวรรณคลินิก</title>
+<meta name="description" content="แบบจำลองเวียนศีรษะเรื้อรัง PPPD ลองปรับโหมดระวังภัยและดูว่าสมองฟังหู ตา ฝ่าเท้าอย่างไร โดย นพ. สหรัฐ อังศุมาศ ประสาทแพทย์">
+<link rel="canonical" href="https://www.sahawanclinic.clinic/learn/pppd">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="th_TH">
+<meta property="og:site_name" content="สหวรรณคลินิก">
+<meta property="og:url" content="https://www.sahawanclinic.clinic/learn/pppd">
+<meta property="og:title" content="ทำไมยังโคลงเคง ทั้งที่ตรวจปกติ (PPPD) | สหวรรณคลินิก">
+<meta property="og:description" content="แบบจำลองเวียนศีรษะเรื้อรัง PPPD ลองปรับโหมดระวังภัยและดูว่าสมองฟังหู ตา ฝ่าเท้าอย่างไร โดย นพ. สหรัฐ อังศุมาศ ประสาทแพทย์">
+<meta property="og:image" content="https://www.sahawanclinic.clinic/understand/pppd.jpg">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap">
+<style>
+  :root{--ink:#1c2430;--muted:#5b6675;--line:#e3e7ee;--bg:#f6f7fb;--card:#fff;
+    --ear:#7b4fc9;--eye:#e0782a;--feet:#2a8a63;--alarm:#c62828;--calm:#1f7a4d}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Sukhumvit Set","Thonburi","Sarabun","Noto Sans Thai",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 22px 28px}
+  h1{font-size:clamp(26px,3.4vw,38px);margin:0 0 4px}
+  header p{margin:0;color:var(--muted);font-size:clamp(16px,1.8vw,19px);line-height:1.5}
+  .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:16px}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+  canvas{width:100%;height:auto;display:block;border-radius:12px;background:#eef2f7}
+  .motion{display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:14.5px;line-height:1.45;color:#7a4a00;background:#fff4e0;border:1px solid #f3d29a;border-radius:12px;padding:8px 12px}
+  .motion button{flex:none;font:inherit;font-size:16px;font-weight:700;border:0;border-radius:999px;background:var(--ink);color:#fff;padding:10px 18px;cursor:pointer}
+  .seg{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .seg button,.presets button{font:inherit;font-size:15px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+  .seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .meter{margin-top:12px}
+  .meter .bar{height:18px;border-radius:999px;background:#edf0f5;overflow:hidden}
+  .meter .fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#46b37b,#f0b429,#d9452f);transition:width .15s}
+  .label{color:var(--muted);font-size:15px;margin-bottom:4px}
+  .big{font-size:22px;font-weight:700}
+  h3{margin:0 0 6px;font-size:19px}
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .presets button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .dialbox{display:flex;align-items:center;gap:12px}
+  .dialbox svg{width:150px;flex:none}
+  input[type=range]{width:100%;height:36px;margin:0}
+  #alarm{accent-color:var(--alarm)}
+  .vote{display:grid;grid-template-columns:78px 1fr 46px;align-items:center;gap:8px;margin:2px 0}
+  .vote .n{font-weight:700}
+  .vote .p{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .stack{display:flex;height:16px;border-radius:999px;overflow:hidden;margin:6px 0 2px}
+  .stack div{transition:width .15s}
+  .explain{margin-top:14px;border-radius:14px;padding:12px 14px;font-size:16.5px;line-height:1.55;background:#f0f2f6;border:1px solid var(--line);min-height:84px}
+  .explain.warn{background:#fff4e0;border-color:#f3d29a}
+  .explain.good{background:#e8f5ee;border-color:#b9e0c9}
+  h2{font-size:22px;margin:24px 0 10px}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media (max-width:820px){.cards{grid-template-columns:repeat(2,1fr)}}
+  .c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15.5px;line-height:1.5}
+  .c b{display:block;font-size:17px;margin-bottom:4px}
+  .what{font-size:16.5px;line-height:1.6}
+  .red{margin-top:16px;background:#fdecea;border:1px solid #f5c2bd;border-radius:14px;padding:12px 16px;font-size:16px;line-height:1.55}
+  footer{margin-top:18px;font-size:13.5px;color:var(--muted);line-height:1.6}
+  footer .brand{font-size:16px;color:var(--ink);font-weight:700}
+</style>
+<style>.site-nav{display:flex;justify-content:space-between;gap:12px;max-width:1100px;margin:0 auto;padding:12px 22px 0;font-size:16px}
+.site-nav a{color:#1d5fae;text-decoration:none;font-weight:700;padding:8px 0}.site-nav a:focus-visible,button:focus-visible,input:focus-visible,footer a:focus-visible{outline:3px solid #1d5fae;outline-offset:2px}footer a{color:#1d5fae}
+.wrap{padding-top:8px!important}</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="เมนูเว็บคลินิก"><a href="/understand">← เข้าใจโรคด้วยภาพ</a><a href="/">สหวรรณคลินิก</a></nav>
+<div class="wrap">
+  <header>
+    <h1>ทำไมยังโคลงเคง ทั้งที่ตรวจปกติ</h1>
+    <p>ภาวะเวียนศีรษะเรื้อรังแบบ PPPD: เหตุการณ์ตั้งต้นมักดีขึ้นแล้ว แต่สมองยัง “ตั้งค่าระวังภัย” ค้างไว้ ลองปรับแล้วดูว่าความรู้สึกโคลงเปลี่ยนไปอย่างไร</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="motion"><span>⚠️ ภาพในหน้านี้เคลื่อนไหว อาจทำให้เวียนศีรษะมากขึ้นชั่วคราว ถ้าไม่สบาย กด “หยุดภาพ” หรือละสายตาได้ทันที</span><button id="motion" aria-pressed="false">▶ เริ่มภาพ</button></div>
+      <canvas id="cv" width="640" height="420" aria-label="ภาพคนยืน แสดงการโยกตัวและภาพรอบตัว"></canvas>
+      <div class="seg" role="group" aria-label="สถานการณ์">
+        <button data-scene="room" class="on">ยืนในห้องนิ่งๆ</button>
+        <button data-scene="market">เดินในซูเปอร์มาร์เก็ต</button>
+        <button data-scene="phone">เลื่อนดูมือถือ</button>
+      </div>
+      <div class="meter">
+        <div class="label">ความรู้สึกโคลงเคงที่สมองรับรู้</div>
+        <div class="bar"><div class="fill" id="feel"></div></div>
+        <div class="big" id="feelTxt" aria-live="polite">น้อย</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="presets" role="group" aria-label="ตัวอย่างการตั้งค่า">
+        <button data-p="normal" class="on">การทรงตัวทั่วไป</button>
+        <button data-p="pppd">สมองช่วง PPPD</button>
+        <button data-p="trained">ตัวอย่างเป้าหมายของการฝึก</button>
+      </div>
+
+      <div class="label" style="margin:-4px 0 10px">ผลของการฝึกต่างกันในแต่ละคน</div>
+      <h3>① หน้าปัด “โหมดระวังภัย”</h3>
+      <div class="dialbox">
+        <svg viewBox="0 0 160 96" aria-hidden="true">
+          <defs><linearGradient id="dg" x1="0" x2="1"><stop offset="0" stop-color="#46b37b"/><stop offset=".55" stop-color="#f0b429"/><stop offset="1" stop-color="#d9452f"/></linearGradient></defs>
+          <path d="M14,86 A66,66 0 0 1 146,86" fill="none" stroke="url(#dg)" stroke-width="14" stroke-linecap="round"/>
+          <line id="needle" x1="80" y1="86" x2="80" y2="30" stroke="#1c2430" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="80" cy="86" r="7" fill="#1c2430"/>
+          <text x="10" y="96" font-size="10" fill="#5b6675">ผ่อน</text><text x="128" y="96" font-size="10" fill="#5b6675">เกร็ง</text>
+        </svg>
+        <div style="flex:1">
+          <input type="range" id="alarm" min="0" max="100" value="20" aria-label="ระดับโหมดระวังภัย">
+          <div class="label" id="alarmTxt">ผ่อนคลาย: ทรงตัวแบบอัตโนมัติ</div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:12px">② สามเสียงโหวต: สมองฟังใครมากแค่ไหน</h3>
+      <div class="vote"><span class="n" style="color:var(--ear)">👂 หูชั้นใน</span><input type="range" id="wEar" min="5" max="100" value="35" style="accent-color:var(--ear)" aria-label="น้ำหนักหูชั้นใน"><span class="p" id="pEar"></span></div>
+      <div class="vote"><span class="n" style="color:var(--eye)">👁 ตา</span><input type="range" id="wEye" min="5" max="100" value="25" style="accent-color:var(--eye)" aria-label="น้ำหนักสายตา"><span class="p" id="pEye"></span></div>
+      <div class="vote"><span class="n" style="color:var(--feet)">👣 ฝ่าเท้า</span><input type="range" id="wFeet" min="5" max="100" value="40" style="accent-color:var(--feet)" aria-label="น้ำหนักฝ่าเท้าและข้อต่อ"><span class="p" id="pFeet"></span></div>
+      <div class="stack"><div id="sEar" style="background:var(--ear)"></div><div id="sEye" style="background:var(--eye)"></div><div id="sFeet" style="background:var(--feet)"></div></div>
+
+      <div class="explain" id="explain"></div>
+    </div>
+  </div>
+
+  <h2>PPPD คืออะไร</h2>
+  <div class="card what">
+    เวียนศีรษะ มึนโคลง หรือรู้สึกไม่มั่นคง <b>แบบไม่หมุน</b> เป็นแทบทุกวันนาน <b>3 เดือนขึ้นไป</b>
+    อาการมากขึ้นเวลา <b>ยืนหรือเดิน</b> เวลา <b>ขยับตัวหรือนั่งรถ</b> และเวลาเจอ <b>ภาพเคลื่อนไหวหรือลวดลายเยอะ</b> เช่น ห้าง ซูเปอร์มาร์เก็ต จอมือถือ
+    มักเริ่มหลังเคยมีเหตุการณ์เวียนหัวจริงมาก่อน เช่น บ้านหมุนจากตะกอนหูชั้นใน เส้นประสาทการทรงตัวอักเสบ ไมเกรน หรือช่วงเครียดหนัก
+    เหตุการณ์นั้นมักดีขึ้นแล้ว แต่สมองยังใช้ “วิธีทรงตัวแบบฉุกเฉิน” ต่อ บางคนอาจมีโรคอื่นร่วมด้วย
+    <br><b>เป็นภาวะที่เกิดขึ้นจริง ไม่ใช่การคิดไปเอง และมีแนวทางรักษาที่ช่วยให้หลายคนดีขึ้น</b>
+  </div>
+
+  <h2>ทางกลับสู่การทรงตัวแบบอัตโนมัติ</h2>
+  <div class="cards">
+    <div class="c"><b>ฝึกทรงตัวทีละขั้น</b>กายภาพบำบัดระบบการทรงตัว ค่อยๆ เผชิญสิ่งที่กระตุ้นอาการ ให้สมองปรับตัวใหม่</div>
+    <div class="c"><b>กลับไปใช้ชีวิต ไม่หลบ</b>การหลีกเลี่ยงห้างหรือการเดิน ทำให้สมองยิ่งตั้งค่าระวังภัยสูงค้าง</div>
+    <div class="c"><b>ผ่อนการเกร็ง</b>เดินให้เป็นธรรมชาติ ไม่จ้องเพ่งพื้นหรือคอยเช็กตัวเอง ฝึกหายใจช้าๆ</div>
+    <div class="c"><b>ยาและการบำบัดความคิด</b>แพทย์อาจพิจารณาเป็นรายบุคคล ร่วมกับการฝึก</div>
+  </div>
+
+  <div class="red">
+    <b>⚠️ หน้านี้ไม่ใช่เครื่องมือวินิจฉัย</b> การวินิจฉัย PPPD ต้องให้แพทย์ซักประวัติและตรวจตามเกณฑ์ รวมทั้งดูว่ามีโรคอื่นร่วมด้วยหรือไม่
+    ถ้าเวียนหัว <b>เกิดขึ้นทันทีร่วมกับ</b> พูดไม่ชัด หน้าเบี้ยว แขนขาอ่อนแรง เห็นภาพซ้อน หรือเดินไม่ได้ <b>โทร 1669 ทันที</b> ·
+    ปวดศีรษะรุนแรงเฉียบพลัน หมดสติ เจ็บหน้าอก หรือหูดับทันที ให้ไปโรงพยาบาลทันที ·
+    อาการใหม่ที่ต่างจากเดิม อย่าคิดว่าเป็น PPPD เอง
+  </div>
+
+  <footer>
+    <div class="brand">นพ. สหรัฐ อังศุมาศ · ประสาทแพทย์</div>
+    สหวรรณคลินิก โทร <a href="tel:0654808771">065-480-8771</a> · <a href="https://lin.ee/7Y8onWN">LINE</a><br>
+    ภาพและตัวเลขในหน้านี้เป็นแบบจำลองเพื่อความเข้าใจ ไม่ได้วัดจากผู้ป่วยจริง<br>
+    อ้างอิง: Staab JP และคณะ. เกณฑ์วินิจฉัย PPPD ของ Bárány Society. J Vestib Res. 2017;27:191–208 ·
+    Popkirov S, Staab JP, Stone J. Persistent postural-perceptual dizziness (PPPD). Pract Neurol. 2018;18:5–13
+  </footer>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const cv=$('cv'), g=cv.getContext('2d'), W=cv.width, H=cv.height;
+  const alarm=$('alarm'), wEar=$('wEar'), wEye=$('wEye'), wFeet=$('wFeet');
+  let scene='room', th=0, om=0, camZ=0, phoneOff=0, feelS=0, t0=performance.now(), T=0, seed=7;
+  const trace=[];
+  const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647-0.5};
+  const hash=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+
+  const PRESETS={normal:[20,35,25,40],pppd:[82,20,62,18],trained:[30,35,28,37]};
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
+    const [a,e,y,f]=PRESETS[b.dataset.p];
+    alarm.value=a;wEar.value=e;wEye.value=y;wFeet.value=f;
+    document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));
+    ui();
+  });
+  [alarm,wEar,wEye,wFeet].forEach(i=>i.addEventListener('input',()=>{
+    document.querySelectorAll('[data-p]').forEach(x=>x.classList.remove('on'));ui();}));
+  document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{
+    scene=b.dataset.scene;
+    document.querySelectorAll('[data-scene]').forEach(x=>x.classList.toggle('on',x===b));
+    ui();
+  });
+
+  function weights(){const e=+wEar.value,y=+wEye.value,f=+wFeet.value,s=e+y+f;return {ear:e/s,eye:y/s,feet:f/s};}
+  function ui(){
+    const a=+alarm.value/100, w=weights();
+    const ang=(-90+180*a)*Math.PI/180;
+    $('needle').setAttribute('x2',(80+56*Math.sin(ang)).toFixed(1));
+    $('needle').setAttribute('y2',(86-56*Math.cos(ang)).toFixed(1));
+    $('alarmTxt').textContent=a<.35?'ผ่อนคลาย: ทรงตัวแบบอัตโนมัติ':a<.65?'เริ่มระวังตัว: คอยเช็กการทรงตัว':'ระวังภัยสูง: เกร็งเตรียมรับการล้ม';
+    [['Ear','ear'],['Eye','eye'],['Feet','feet']].forEach(([k,n])=>{
+      $('p'+k).textContent=Math.round(w[n]*100)+'%'; $('s'+k).style.width=(w[n]*100)+'%';});
+    explain();
+  }
+  function explain(){
+    const a=+alarm.value/100, w=weights(), moving=scene!=='room';
+    const el=$('explain'); let msg=[], cls='';
+    if(a>=.65) msg.push('🔴 <b>สมองเกร็งเตรียมรับการล้ม</b> กล้ามเนื้อแก้ท่าถี่และแรงเกินจำเป็น ตัวจึงโยกไปมาเอง ยิ่งคอยระวังยิ่งรู้สึกโคลง (ดูเส้นการโยกตัวในกรอบเล็ก)');
+    if(w.eye>=.45&&moving) msg.push('🟠 <b>สมองเชื่อ “ตา” มากเกินไป</b> ภาพที่ไหลผ่านสายตาถูกตีความว่าตัวเรากำลังเคลื่อน ทั้งที่ยืนหรือเดินอยู่ตามปกติ');
+    else if(w.eye>=.45) msg.push('🟠 สมองพึ่งสายตามากผิดปกติ ตอนนี้ภาพรอบตัวนิ่งจึงพอทนได้ ลองกด “เดินในซูเปอร์มาร์เก็ต”');
+    if(!msg.length&&(a>=.35||w.eye>.35)){cls='warn';msg.push('🟡 <b>เริ่มเสียสมดุล</b> สมองเริ่มระวังตัวหรือพึ่งสายตามากขึ้น จึงเริ่มรู้สึกโคลงได้');}
+    else if(!msg.length){cls='good';msg.push('🟢 <b>สมองทรงตัวแบบอัตโนมัติ</b> ฟังทั้งหู ตา และฝ่าเท้าอย่างสมดุล ภาพรอบตัวเคลื่อนไหวก็ไม่หลอกสมอง'+(moving?'':' ลองเปลี่ยนสถานการณ์ดู'));}
+    else cls='warn';
+    el.className='explain '+cls; el.innerHTML=msg.join('<br>');
+  }
+
+  // ---------- สรีรวิทยา (แบบจำลองลูกตุ้มกลับหัวที่ข้อเท้า) ----------
+  function step(dt){
+    const a=+alarm.value/100;
+    const k=7+40*a, c=3.4-2.9*a, noise=0.8+1.8*a;
+    om+=(-k*th-c*om+noise*rnd()*6)*dt; th+=om*dt;
+    th=Math.max(-0.3,Math.min(0.3,th));
+    const walk=scene==='market'?1.1:0;
+    camZ+=walk*dt; if(scene==='phone') phoneOff+=95*dt;
+    const w=weights(), real=Math.abs(om)*0.6;
+    const visualFake=scene==='market'?1:scene==='phone'?1.25:0;
+    const mismatch=w.eye*visualFake*(0.4+2.6*Math.max(0,w.eye-0.25));
+    let feel=(real*0.5+mismatch)*(0.55+1.45*a)+a*0.18;
+    feel=Math.min(1,feel*0.9);
+    feelS+=(feel-feelS)*Math.min(1,dt*2.5);
+    trace.push(th); if(trace.length>300) trace.shift();
+  }
+
+  // ---------- ฉากมุมมองสายตา ----------
+  const F=300, VX=W/2, VY=H*0.42, CAMH=1.6, HALF=1.25;
+  const P=(x,y,z)=>[VX+x/z*F, VY+(CAMH-y)/z*F];
+  function fog(hex,z){ // ผสมสีกับหมอกตามระยะ
+    const f=Math.min(0.85,Math.max(0,(z-1)/16));
+    const r=parseInt(hex.slice(1,3),16),gg=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+    const m=(v,t)=>Math.round(v+(t-v)*f);
+    return `rgb(${m(r,236)},${m(gg,238)},${m(b,241)})`;
+  }
+  function quad(pts,fill){g.beginPath();g.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)g.lineTo(...pts[i]);g.closePath();g.fillStyle=fill;g.fill();}
+  const PROD=['#d64541','#e67e22','#f1c40f','#27ae60','#2980b9','#8e44ad','#16a085','#c0392b','#f39c12','#ecf0f1','#34495e','#e84393'];
+
+  function aisle(){
+    // พื้นหลัง/เพดาน
+    const sky=g.createLinearGradient(0,0,0,VY);sky.addColorStop(0,'#f4f6f8');sky.addColorStop(1,'#e6e9ee');
+    g.fillStyle=sky;g.fillRect(-60,-60,W+120,VY+60);
+    const fl=g.createLinearGradient(0,VY,0,H+60);fl.addColorStop(0,'#d9d6cf');fl.addColorStop(1,'#bdb7ab');
+    g.fillStyle=fl;g.fillRect(-60,VY,W+120,H-VY+60);
+    const near=0.6, far=22, z0=camZ;
+    // ไฟเพดาน
+    for(let k=Math.ceil(z0/2.2)*2.2+20;k>=z0+near;k-=2.2){
+      const z=k-z0; if(z<near) continue;
+      const a=P(-0.35,3.0,z),b=P(0.35,3.0,z),c=P(0.35,3.0,z+0.9),d=P(-0.35,3.0,z+0.9);
+      quad([a,b,c,d],`rgba(255,255,250,${Math.max(0.25,1-z/24)})`);
+    }
+    // กระเบื้องพื้น
+    g.strokeStyle='rgba(120,110,95,.35)';g.lineWidth=1;
+    for(let k=Math.ceil(z0/0.7)*0.7+far;k>=z0+near;k-=0.7){
+      const z=k-z0; const a=P(-HALF,0,z),b=P(HALF,0,z);
+      g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();
+    }
+    for(let x=-HALF;x<=HALF+0.01;x+=0.625){const a=P(x,0,near),b=P(x,0,far);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();}
+    // ชั้นวางสองข้าง (วาดไกล→ใกล้)
+    const step=0.5;
+    for(let k=Math.ceil((z0+far)/step)*step;k>=z0;k-=step){
+      const z1=k-z0, z2=z1+step; if(z2<near) continue;
+      const za=Math.max(near,z1);
+      [-1,1].forEach(s=>{
+        const X=s*HALF;
+        // โครงชั้น
+        quad([P(X,0,za),P(X,2.1,za),P(X,2.1,z2),P(X,0,z2)],fog('#b8bec7',za));
+        for(let r=0;r<5;r++){
+          const y=0.12+r*0.42;
+          // แผ่นชั้น
+          quad([P(X,y,za),P(X+s*-0.06,y,za),P(X+s*-0.06,y,z2),P(X,y,z2)],fog('#dfe3e8',za));
+          // สินค้า 3 ชิ้น/ช่อง
+          for(let j=0;j<3;j++){
+            const id=Math.round(k/step)*31+r*7+j*3+(s>0?1000:0);
+            const h=0.22+hash(id)*0.14, zz1=Math.max(near,z1+j*step/3+0.02), zz2=z1+(j+1)*step/3-0.02;
+            if(zz2<=zz1) continue;
+            const col=PROD[Math.floor(hash(id+5)*PROD.length)];
+            const xin=X+s*-0.05;
+            quad([P(xin,y+0.01,zz1),P(xin,y+h,zz1),P(xin,y+h,zz2),P(xin,y+0.01,zz2)],fog(col,zz1));
+            if(zz1<6){ // ฉลากบนสินค้าใกล้ๆ
+              const lz=(zz1+zz2)/2;
+              quad([P(xin,y+h*0.45,zz1+0.03),P(xin,y+h*0.7,zz1+0.03),P(xin,y+h*0.7,lz),P(xin,y+h*0.45,lz)],'rgba(255,255,255,.55)');
+            }
+          }
+          // ป้ายราคา
+          if(za<9){const pz=z1+0.15; if(pz>near) quad([P(X+s*-0.07,y-0.02,pz),P(X+s*-0.07,y+0.05,pz),P(X+s*-0.07,y+0.05,pz+0.12),P(X+s*-0.07,y-0.02,pz+0.12)],'#ffeb3b');}
+        }
+      });
+    }
+    // ป้ายแขวนกลางทางเดิน
+    const sz=((12-camZ%12)+12)%12+3;
+    const a=P(-0.5,2.6,sz),b=P(0.5,2.3,sz);
+    g.fillStyle=fog('#c62828',sz);g.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+    g.fillStyle=`rgba(255,255,255,${Math.max(0.2,1-sz/16)})`;g.font=`bold ${Math.max(8,180/sz)|0}px "Sukhumvit Set",sans-serif`;
+    g.textAlign='center';g.textBaseline='middle';g.fillText('ลดราคา',(a[0]+b[0])/2,(a[1]+b[1])/2);
+  }
+
+  function roomView(){
+    const wall=g.createLinearGradient(0,0,0,H);wall.addColorStop(0,'#efe9df');wall.addColorStop(1,'#e2d9cb');
+    g.fillStyle=wall;g.fillRect(-60,-60,W+120,H+120);
+    g.fillStyle='#c9b79c';g.fillRect(-60,H*0.7,W+120,H);            // พื้นไม้
+    g.strokeStyle='rgba(120,95,60,.25)';for(let i=-60;i<W+60;i+=46){g.beginPath();g.moveTo(i,H*0.7);g.lineTo(i-40,H+60);g.stroke();}
+    // หน้าต่าง
+    g.fillStyle='#fff';g.fillRect(70,60,200,170);
+    const sk=g.createLinearGradient(0,70,0,220);sk.addColorStop(0,'#a9d3f5');sk.addColorStop(1,'#e3f2fd');
+    g.fillStyle=sk;g.fillRect(80,70,180,150);
+    g.fillStyle='#7cb342';g.beginPath();g.ellipse(170,225,110,30,0,Math.PI,0);g.fill();
+    g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.moveTo(170,70);g.lineTo(170,220);g.moveTo(80,145);g.lineTo(260,145);g.stroke();
+    // โซฟา
+    g.fillStyle='#5d7c99';g.fillRect(330,230,260,70);g.fillRect(330,200,260,45);g.fillStyle='#4f6c87';g.fillRect(320,210,24,95);g.fillRect(576,210,24,95);
+    g.fillStyle='#e8c07d';g.fillRect(360,214,50,32);
+    // ภาพบนผนัง + โคมไฟ
+    g.fillStyle='#8d6e63';g.fillRect(420,70,110,80);g.fillStyle='#ffe0b2';g.fillRect(428,78,94,64);
+    g.fillStyle='#a1887f';g.beginPath();g.arc(475,118,18,0,Math.PI*2);g.fill();
+  }
+
+  function phoneView(){
+    roomView();
+    g.fillStyle='rgba(240,236,230,.55)';g.fillRect(-60,-60,W+120,H+120);      // ฉากหลังเบลอ/จาง
+    g.save();g.translate(W*0.5,H*0.56);g.rotate(-0.05);
+    // มือ
+    g.fillStyle='#e9b892';g.beginPath();g.ellipse(-8,150,120,60,0,0,Math.PI*2);g.fill();
+    // ตัวเครื่อง
+    const pw=200,ph=360,r=26;
+    g.fillStyle='#111';rr(-pw/2,-ph/2,pw,ph,r);g.fill();
+    g.save();rr(-pw/2+9,-ph/2+9,pw-18,ph-18,20);g.clip();
+    g.fillStyle='#fafafa';g.fillRect(-pw/2,-ph/2,pw,ph);
+    const cardH=150;
+    for(let i=-1;i<6;i++){
+      const y=-ph/2+9+((i*cardH-phoneOff)%(cardH*5)+cardH*5)%(cardH*5)-cardH;
+      const hue=(Math.floor((phoneOff+i*cardH)/cardH)*67)%360;
+      g.fillStyle='#ddd';g.beginPath();g.arc(-pw/2+30,y+22,11,0,Math.PI*2);g.fill();
+      g.fillStyle='#ccc';g.fillRect(-pw/2+48,y+15,80,6);g.fillRect(-pw/2+48,y+25,50,5);
+      const gr=g.createLinearGradient(0,y+40,0,y+120);gr.addColorStop(0,`hsl(${hue},70%,62%)`);gr.addColorStop(1,`hsl(${(hue+50)%360},70%,45%)`);
+      g.fillStyle=gr;g.fillRect(-pw/2+18,y+40,pw-36,80);
+      g.fillStyle='#e3e3e3';g.fillRect(-pw/2+18,y+128,pw-60,6);
+    }
+    g.restore();
+    // นิ้วโป้งปัด
+    g.fillStyle='#e0ab84';g.beginPath();g.ellipse(70,90+Math.sin(T*6)*25,24,40,-0.5,0,Math.PI*2);g.fill();
+    g.restore();
+  }
+  function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+
+  // ---------- กรอบเล็ก: ร่างกายด้านข้าง + เส้นการโยกตัว ----------
+  function bodyInset(){
+    const a=+alarm.value/100, bx=12, by=H-222, bw=168, bh=210;
+    g.fillStyle='rgba(255,255,255,.92)';rr(bx,by,bw,bh,14);g.fill();
+    g.strokeStyle='#d5dbe4';g.lineWidth=1;rr(bx,by,bw,bh,14);g.stroke();
+    g.fillStyle='#5b6675';g.font='12px "Sukhumvit Set",sans-serif';g.textAlign='left';g.textBaseline='alphabetic';
+    g.fillText('ร่างกายจริง (ขยายการโยก)',bx+10,by+18);
+    const ax=bx+70, ay=by+bh-48, ang=th*1.5, SC=0.82;          // ข้อเท้า = จุดหมุน
+    g.fillStyle='#cfd6df';g.fillRect(bx+12,ay+5,bw-24,4);
+    g.save();g.translate(ax,ay);g.rotate(ang);g.scale(SC,SC);
+    const knee=a>.6?0:0.12;                         // ระวังภัย = ล็อกเข่า
+    // เท้า
+    g.fillStyle='#37474f';rr(-10,-2,34,9,4);g.fill();
+    // ขา
+    g.strokeStyle='#455a64';g.lineCap='round';g.lineWidth=11;
+    g.beginPath();g.moveTo(0,0);g.lineTo(-Math.sin(knee)*40,-40);g.lineTo(0,-80);g.stroke();
+    // ลำตัว
+    g.fillStyle='#4f83cc';rr(-13,-128,28,52,10);g.fill();
+    // แขน: ผ่อน=ห้อยข้างตัว · ระวังภัย=ยกไปข้างหน้า/เกร็ง
+    const arm=0.05+1.0*a;
+    g.strokeStyle='#3f6fae';g.lineWidth=8;
+    g.beginPath();g.moveTo(2,-120);g.lineTo(2+Math.sin(arm)*24,-120+Math.cos(arm)*24);
+    g.lineTo(2+Math.sin(arm)*24+Math.sin(arm*1.2)*20,-120+Math.cos(arm)*24+Math.cos(arm*1.2)*20);g.stroke();
+    // ไหล่ยก + คอ
+    g.fillStyle='#f0c8a8';g.fillRect(-4,-138-a*4,10,12);
+    // ศีรษะ
+    g.beginPath();g.arc(2,-150-a*4,15,0,Math.PI*2);g.fill();
+    g.fillStyle='#3e2723';g.beginPath();g.arc(-2,-155-a*4,14,Math.PI*0.9,Math.PI*1.9);g.fill();
+    g.fillStyle='#263238';g.beginPath();g.arc(11,-152-a*4,a>.6?2.6:1.8,0,Math.PI*2);g.fill();
+    g.restore();
+    // จุดศูนย์ถ่วง + เส้นดิ่ง
+    const cx=ax-Math.sin(-ang)*95*SC, cy=ay-Math.cos(ang)*95*SC;
+    g.fillStyle='#c62828';g.beginPath();g.arc(cx,cy,4,0,Math.PI*2);g.fill();
+    g.setLineDash([3,3]);g.strokeStyle='rgba(198,40,40,.6)';g.beginPath();g.moveTo(cx,cy);g.lineTo(cx,ay+6);g.stroke();g.setLineDash([]);
+    // เส้นการโยกตัว (posturography)
+    const gx=bx+10, gy=by+bh-36, gw=bw-20, gh=22;
+    g.fillStyle='#f3f5f8';g.fillRect(gx,gy,gw,gh);
+    g.strokeStyle='#c62828';g.lineWidth=1.5;g.beginPath();
+    trace.forEach((v,i)=>{const x=gx+i/300*gw, y=gy+gh/2+v*90;i?g.lineTo(x,Math.max(gy,Math.min(gy+gh,y))):g.moveTo(x,y);});
+    g.stroke();
+    g.fillStyle='#5b6675';g.font='10.5px "Sukhumvit Set",sans-serif';g.fillText('เส้นการโยกตัว',gx,gy+gh+11);
+  }
+
+  function hud(){
+    const w=weights();
+    [['👂',w.ear,'#7b4fc9'],['👁',w.eye,'#e0782a'],['👣',w.feet,'#2a8a63']].forEach(([ic,v,col],i)=>{
+      const x=W-164+i*50, y=14;
+      g.fillStyle='rgba(255,255,255,.9)';rr(x-4,y-4,44,120,8);g.fill();
+      g.fillStyle='#e8ebf0';g.fillRect(x+10,y+26,16,84);
+      g.fillStyle=col;g.fillRect(x+10,y+26+84*(1-v),16,84*v);
+      g.font='20px system-ui';g.textAlign='center';g.textBaseline='alphabetic';g.fillText(ic,x+18,y+18);
+    });
+    g.fillStyle='rgba(28,36,48,.72)';rr(W-174,H-34,162,24,12);g.fill();
+    g.fillStyle='#fff';g.font='12.5px "Sukhumvit Set",sans-serif';g.textAlign='center';
+    g.fillText('ภาพที่ตาเห็น ตามที่สมองรับรู้',W-93,H-17);
+  }
+
+  let moving=false;
+  $('motion').onclick=()=>{moving=!moving;$('motion').textContent=moving?'⏸ หยุดภาพ':'▶ เริ่มภาพ';$('motion').setAttribute('aria-pressed',moving);};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&moving)$('motion').click();});
+  function loop(now){
+    const dt=Math.min(0.05,(now-t0)/1000);t0=now;
+    if(moving)T+=dt;
+    const hold=[camZ,phoneOff];
+    step(dt);
+    if(!moving){[camZ,phoneOff]=hold;th=0;om=0;trace.length=0;}
+    const a=+alarm.value/100;
+    // ภาพที่สมองรับรู้: กล้องเอียงตามการโยกจริง + ความรู้สึกโคลง (โยกช้าๆ คล้ายอยู่บนเรือ)
+    const roll=moving?th*0.12+feelS*0.05*Math.sin(T*1.7)+feelS*0.025*Math.sin(T*3.1):0;
+    const bob=!moving?0:(scene==='market'?Math.sin(T*7)*3:0)+feelS*8*Math.sin(T*1.3);
+    g.save();
+    if(feelS>0.35){g.globalAlpha=1;}
+    g.translate(W/2,H/2);g.rotate(roll);g.translate(-W/2,-H/2+bob);
+    if(scene==='market')aisle();else if(scene==='phone')phoneView();else roomView();
+    g.restore();
+    // ภาพซ้อน/ลากเมื่อโคลงมาก
+    if(moving&&feelS>0.45){
+      g.save();g.globalAlpha=(feelS-0.45)*0.5;
+      g.drawImage(cv,Math.sin(T*2.3)*8*feelS,Math.cos(T*1.9)*5*feelS);
+      g.restore();
+    }
+    // ขอบมืดเมื่อโคลงมาก (ภาพแคบลงเหมือนตอนเครียด)
+    const vg=g.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*0.85);
+    vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(20,20,30,${0.15+feelS*0.45})`);
+    g.fillStyle=vg;g.fillRect(0,0,W,H);
+    bodyInset();hud();
+    const p=Math.round(feelS*100);
+    $('feel').style.width=p+'%';
+    $('feelTxt').textContent=p<25?'น้อย':p<50?'พอรู้สึก':p<75?'โคลงชัด':'โคลงมาก';
+    requestAnimationFrame(loop);
+  }
+  ui();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>สมองขาดเลือด ทุกนาทีมีค่า | สหวรรณคลินิก</title>
+<meta name="description" content="เลื่อนเวลาแล้วดูว่าเนื้อสมองที่ขาดเลือดขยายอย่างไร ช่วงเวลาไหนยังรักษาได้ และจำอาการเตือนแบบ BE FAST โดย นพ. สหรัฐ อังศุมาศ ประสาทแพทย์">
+<link rel="canonical" href="https://www.sahawanclinic.clinic/learn/stroke-time">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="th_TH">
+<meta property="og:site_name" content="สหวรรณคลินิก">
+<meta property="og:url" content="https://www.sahawanclinic.clinic/learn/stroke-time">
+<meta property="og:title" content="สมองขาดเลือด ทุกนาทีมีค่า | สหวรรณคลินิก">
+<meta property="og:description" content="เลื่อนเวลาแล้วดูว่าเนื้อสมองที่ขาดเลือดขยายอย่างไร ช่วงเวลาไหนยังรักษาได้ และจำอาการเตือนแบบ BE FAST โดย นพ. สหรัฐ อังศุมาศ ประสาทแพทย์">
+<meta property="og:image" content="https://www.sahawanclinic.clinic/understand/stroke.jpg">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap">
+<style>
+  :root{
+    --ink:#1c2430; --muted:#5b6675; --line:#e3e7ee; --bg:#f6f7fb; --card:#fff;
+    --core:#b3261e; --pen:#f0a020; --ok:#1f7a4d; --blue:#1d5fae; --red:#c62828;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Sukhumvit Set","Thonburi","Sarabun","Noto Sans Thai",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 22px 28px}
+  header h1{font-size:clamp(26px,3.4vw,38px);margin:0 0 4px;letter-spacing:.2px}
+  header p{margin:0;color:var(--muted);font-size:clamp(16px,1.8vw,19px)}
+  .grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin-top:16px}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--muted);margin-top:6px}
+  .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+  .clock{font-size:clamp(34px,4.6vw,50px);font-weight:700;line-height:1.1}
+  .label{color:var(--muted);font-size:15px;margin-bottom:2px}
+  .stat{margin-top:14px}
+  .stat b{font-size:clamp(24px,3vw,30px)}
+  .note{font-size:13.5px;color:var(--muted);margin-top:2px}
+  .tx{margin-top:16px;border-radius:14px;padding:12px 14px;font-size:16.5px;line-height:1.5}
+  .tx.red{background:#fdecea;border:1px solid #f5c2bd}
+  .tx.green{background:#e8f5ee;border:1px solid #b9e0c9}
+  .tx.amber{background:#fff4e0;border:1px solid #f3d29a}
+  .tx.grey{background:#f0f2f6;border:1px solid var(--line)}
+  .controls{margin-top:16px}
+  .row{display:flex;align-items:center;gap:12px}
+  button.play{font:inherit;font-size:17px;border:0;border-radius:999px;padding:10px 18px;background:var(--ink);color:#fff;cursor:pointer;min-width:120px}
+  button.reset{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:999px;padding:9px 14px;background:#fff;color:var(--ink);cursor:pointer}
+  .track{padding:0 10px;margin-top:8px}
+  input[type=range]{width:100%;margin:0;height:44px;accent-color:var(--core)}
+  .bands{position:relative;height:56px;margin:4px 0 0}
+  .band{position:absolute;height:20px;border-radius:6px;font-size:12.5px;color:#fff;padding:2px 8px;white-space:nowrap;overflow:hidden}
+  .ticks{position:relative;height:18px;font-size:12.5px;color:var(--muted)}
+  .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .ticks span:first-child{transform:none}
+  .ticks span:last-child{transform:translateX(-100%)}
+  h2{font-size:22px;margin:22px 0 10px}
+  .fast{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  @media (max-width:820px){.fast{grid-template-columns:repeat(3,1fr)}}
+  .f{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center;cursor:pointer;transition:transform .15s, box-shadow .15s}
+  .f:active,.f.on{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.08);border-color:#cfd6e2}
+  .f .L{font-size:34px;font-weight:800;color:var(--core);line-height:1}
+  .f .w{font-weight:700;margin-top:4px}
+  .f .d{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.4}
+  .f.t .L{color:#fff;background:var(--red);border-radius:10px;display:inline-block;padding:2px 10px}
+  .call{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px;background:var(--red);color:#fff;border-radius:18px;padding:16px 20px}
+  .call .big{font-size:clamp(22px,3vw,30px);font-weight:800}
+  .call a{color:#fff;background:rgba(255,255,255,.18);border:2px solid #fff;border-radius:999px;padding:10px 22px;font-size:24px;font-weight:800;text-decoration:none}
+  footer{margin-top:18px;font-size:13.5px;color:var(--muted);line-height:1.6}
+  footer .brand{font-size:16px;color:var(--ink);font-weight:700}
+</style>
+<style>.site-nav{display:flex;justify-content:space-between;gap:12px;max-width:1100px;margin:0 auto;padding:12px 22px 0;font-size:16px}
+.site-nav a{color:#1d5fae;text-decoration:none;font-weight:700;padding:8px 0}.site-nav a:focus-visible,button:focus-visible,input:focus-visible,footer a:focus-visible{outline:3px solid #1d5fae;outline-offset:2px}footer a{color:#1d5fae}
+.wrap{padding-top:8px!important}</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="เมนูเว็บคลินิก"><a href="/understand">← เข้าใจโรคด้วยภาพ</a><a href="/">สหวรรณคลินิก</a></nav>
+<div class="wrap">
+  <header>
+    <h1>สมองขาดเลือด: ทุกนาทีมีค่า</h1>
+    <p>เลื่อนแถบเวลา หรือกด “เริ่ม” เพื่อดูว่าเกิดอะไรขึ้นกับสมอง ตั้งแต่เริ่มมีอาการ</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <svg viewBox="0 0 400 300" role="img" aria-label="ภาพสมองด้านข้าง แสดงบริเวณที่ขาดเลือดขยายตัวตามเวลา">
+        <defs>
+          <clipPath id="brainClip"><path id="brainPath" d="M70,170 C55,120 85,60 150,45 C200,30 260,35 300,60 C345,85 360,130 345,170 C335,200 310,215 280,215 C275,235 250,250 225,245 C210,262 185,262 175,248 C150,255 120,245 110,230 C85,225 72,200 70,170 Z"/></clipPath>
+          <radialGradient id="penG"><stop offset="0" stop-color="#f6b13a" stop-opacity=".85"/><stop offset="1" stop-color="#f6b13a" stop-opacity="0"/></radialGradient>
+          <radialGradient id="coreG"><stop offset="0" stop-color="#7f1d18"/><stop offset=".75" stop-color="#b3261e"/><stop offset="1" stop-color="#d14b3f" stop-opacity=".85"/></radialGradient>
+        </defs>
+        <!-- cerebellum + brainstem -->
+        <path d="M232,238 L244,238 L250,292 L228,292 Z" fill="#e9c9c4" stroke="#c9a19b"/>
+        <ellipse cx="290" cy="232" rx="42" ry="22" fill="#efd3ce" stroke="#c9a19b"/>
+        <!-- brain -->
+        <use href="#brainPath" fill="#f7dcd7" stroke="#c9a19b" stroke-width="2"/>
+        <g clip-path="url(#brainClip)" fill="none" stroke="#d9b1ab" stroke-width="2" stroke-linecap="round">
+          <path d="M120,168 C165,150 215,148 262,166"/>
+          <path d="M175,48 C185,90 180,120 190,150"/>
+          <path d="M110,95 C130,110 140,130 135,150"/>
+          <path d="M240,55 C235,85 250,110 245,140"/>
+          <path d="M285,80 C275,105 290,130 300,160"/>
+          <path d="M140,200 C170,205 200,200 230,210"/>
+          <path d="M95,140 C105,130 110,118 118,112"/>
+          <path d="M300,190 C310,180 325,175 335,160"/>
+        </g>
+        <!-- ischemia -->
+        <g clip-path="url(#brainClip)">
+          <circle id="pen" cx="205" cy="140" r="88" fill="url(#penG)"/>
+          <circle id="core" cx="205" cy="140" r="0" fill="url(#coreG)"/>
+        </g>
+        <text x="72" y="40" font-size="13" fill="#8a7470">ด้านหน้า</text>
+        <text x="318" y="40" font-size="13" fill="#8a7470">ด้านหลัง</text>
+      </svg>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--core)"></span>เนื้อสมองที่ตายแล้ว (กู้คืนไม่ได้)</span>
+        <span><span class="dot" style="background:var(--pen)"></span>เนื้อสมองที่ “ยังรอดได้” ถ้าเปิดหลอดเลือดทัน</span>
+      </div>
+    </div>
+
+    <div class="card" aria-live="polite">
+      <div class="label">เวลาหลังเริ่มมีอาการ</div>
+      <div class="clock" id="clock">0 นาที</div>
+
+      <div class="stat">
+        <div class="label">เซลล์ประสาทที่เสียไปโดยเฉลี่ย</div>
+        <b id="neurons">0</b>
+        <div class="note">เฉลี่ยราว 1.9 ล้านเซลล์ต่อนาที ในสโตรกจากหลอดเลือดใหญ่อุดตันที่ไม่ได้รักษา</div>
+      </div>
+      <div class="stat">
+        <div class="label">เทียบได้กับสมองแก่ลง</div>
+        <b id="age">0 ปี</b>
+        <div class="note">เฉลี่ยราว 3.6 ปีต่อทุก 1 ชั่วโมง คำนวณจากระยะเวลาเฉลี่ย 10 ชั่วโมง แต่ละคนต่างกันมาก</div>
+      </div>
+
+      <div class="tx red" id="tx"></div>
+    </div>
+  </div>
+
+  <div class="card controls">
+    <div class="row">
+      <button class="play" id="play" aria-label="เริ่มหรือหยุดการจำลอง">▶ เริ่ม</button>
+      <button class="reset" id="reset">เริ่มใหม่</button>
+      <span class="note" style="margin-left:auto">ลากแถบสีแดงเพื่อเลื่อนเวลา</span>
+    </div>
+    <div class="track">
+      <input type="range" id="t" min="0" max="720" step="1" value="0" aria-label="เวลาหลังเริ่มมีอาการ หน่วยเป็นนาที">
+    <div class="bands" id="bands"></div>
+    <div class="ticks" id="ticks"></div>
+    </div>
+  </div>
+
+  <h2>จำให้ขึ้นใจ: BE FAST</h2>
+  <div class="fast">
+    <div class="f"><div class="L">B</div><div class="w">ทรงตัว</div><div class="d">จู่ๆ เดินเซ หรือเวียนหัวจนทรงตัวไม่ได้</div></div>
+    <div class="f"><div class="L">E</div><div class="w">ตา</div><div class="d">จู่ๆ ตามัวหรือมองไม่เห็นข้างเดียว เห็นภาพซ้อน หรือภาพหายไปครึ่งซีก</div></div>
+    <div class="f"><div class="L">F</div><div class="w">หน้า</div><div class="d">ให้ยิ้ม ถ้ามุมปากตกข้างเดียว</div></div>
+    <div class="f"><div class="L">A</div><div class="w">แขน</div><div class="d">ยกแขนสองข้าง ถ้าข้างหนึ่งตกหรืออ่อนแรง</div></div>
+    <div class="f"><div class="L">S</div><div class="w">พูด</div><div class="d">พูดไม่ชัด พูดไม่ออก หรือฟังไม่เข้าใจ</div></div>
+    <div class="f t"><div class="L">T</div><div class="w">เวลา</div><div class="d">โทร 1669 ทันที และจดเวลาที่เริ่มมีอาการ หรือเวลาสุดท้ายที่ยังปกติ เช่น ก่อนเข้านอน</div></div>
+  </div>
+
+  <div class="call">
+    <div><div class="big">มีอาการแม้ข้อเดียว โทรทันที</div><div>แม้อาการหายไปแล้วก็ต้องไปโรงพยาบาล ผู้ป่วยห้ามขับรถเอง ให้โทรเรียกรถพยาบาลฉุกเฉิน</div></div>
+    <a href="tel:1669">โทร 1669</a>
+  </div>
+
+  <footer>
+    <div class="brand">นพ. สหรัฐ อังศุมาศ · ประสาทแพทย์</div>
+    สหวรรณคลินิก โทร <a href="tel:0654808771">065-480-8771</a> · <a href="https://lin.ee/7Y8onWN">LINE</a><br>
+    ภาพนี้เป็นแบบจำลองเพื่อความเข้าใจ ไม่ใช่การพยากรณ์ของผู้ป่วยรายใด ขนาดและความเร็วของการขาดเลือดต่างกันในแต่ละคน
+    การรักษาจริงขึ้นกับการตรวจและผลภาพสมองที่แพทย์ประเมิน ยิ่งถึงโรงพยาบาลเร็ว ทางเลือกการรักษายิ่งมาก<br>
+    ตัวเลขเซลล์ประสาทและอายุสมอง: Saver JL. <i>Time is brain — quantified.</i> Stroke. 2006;37:263–266 ·
+    ช่วงเวลาการรักษา: แนวทาง American Heart Association/American Stroke Association ปี 2026 (Prabhakaran S และคณะ. Stroke. 2026;57:e316–e436)
+  </footer>
+</div>
+
+<script>
+(function(){
+  const MAX=720, PEN_R=88;
+  const $=id=>document.getElementById(id);
+  const t=$('t'), core=$('core'), pen=$('pen'), play=$('play');
+  let timer=null;
+
+  function fmtTime(m){
+    const h=Math.floor(m/60), mm=m%60;
+    if(h===0) return mm+' นาที';
+    return h+' ชั่วโมง'+(mm?(' '+mm+' นาที'):'');
+  }
+  function fmtNeurons(n){
+    if(n<1e6) return n.toLocaleString('th-TH')+' เซลล์';
+    if(n<1e9) return 'ประมาณ '+Math.round(n/1e6).toLocaleString('th-TH')+' ล้านเซลล์';
+    return 'ประมาณ '+(n/1e9).toFixed(2)+' พันล้านเซลล์';
+  }
+  function tx(m){
+    if(m<=270) return ['red','🚨 <b>โทร 1669 เดี๋ยวนี้ อย่ารอให้ครบเวลา</b> ยิ่งรักษาเร็ว โอกาสฟื้นตัวยิ่งมาก<br>แพทย์อาจพิจารณาให้ยาละลายลิ่มเลือด และ/หรือใส่สายลากลิ่มเลือด ในผู้ป่วยที่เหมาะสม'];
+    if(m<=360) return ['amber','⚠️ <b>ยังต้องไปโรงพยาบาลทันที</b> เลยช่วงมาตรฐานของยาละลายลิ่มเลือดแล้ว (4 ชั่วโมงครึ่ง) บางรายยังพิจารณาได้ตามผลภาพสมอง<br>การใส่สายลากลิ่มเลือด ยังทำได้ในผู้ป่วยหลอดเลือดใหญ่อุดตันที่เหมาะสม'];
+    return ['grey','⏳ <b>ทางเลือกเหลือน้อยลง แต่ยังต้องไปโรงพยาบาลทันที</b><br>การใส่สายลากลิ่มเลือดในบางรายยังทำได้ถึง 24 ชั่วโมง ขึ้นกับผลภาพสมองว่ายังมีเนื้อสมองที่ “รอดได้” เหลืออยู่ บางรายยังอาจพิจารณายาละลายลิ่มเลือดได้ตามผลภาพสมอง'];
+  }
+  function render(){
+    const m=+t.value;
+    const f=1-Math.exp(-m/260);              // แบบจำลองการขยายของแกนขาดเลือด
+    core.setAttribute('r',(PEN_R*0.97*f).toFixed(1));
+    pen.setAttribute('opacity',(1-0.85*f).toFixed(2));
+    $('clock').textContent=fmtTime(m);
+    $('neurons').textContent=fmtNeurons(Math.round(1.9e6*Math.min(m,600)));
+    $('age').textContent=(3.6*Math.min(m,600)/60).toFixed(1).replace('.0','')+' ปี';
+    const [cls,html]=tx(m); const el=$('tx'); el.className='tx '+cls; el.innerHTML=html;
+  }
+  function stop(){clearInterval(timer);timer=null;play.textContent='▶ เริ่ม';}
+  play.onclick=()=>{
+    if(timer){stop();return}
+    if(+t.value>=MAX) t.value=0;
+    play.textContent='⏸ หยุด';
+    timer=setInterval(()=>{t.value=Math.min(MAX,+t.value+3);render();if(+t.value>=MAX)stop();},60);
+  };
+  $('reset').onclick=()=>{stop();t.value=0;render();};
+  t.oninput=()=>{stop();render();};
+
+  // แถบช่วงเวลาการรักษา
+  const pct=m=>(m/MAX*100)+'%';
+  const bands=$('bands');
+  bands.innerHTML=
+    `<div class="band" style="left:0;width:${pct(270)};top:4px;background:var(--ok)">ยาละลายลิ่มเลือด ≤ 4.5 ชม.</div>`+
+    `<div class="band" style="left:${pct(270)};width:${pct(450)};top:4px;background:linear-gradient(90deg,#6fae8c,#c4e0d0);color:#1c2430">บางราย ตามผลภาพสมอง →</div>`+
+    `<div class="band" style="left:0;width:${pct(360)};top:30px;background:var(--blue)">ใส่สายลากลิ่มเลือด ≤ 6 ชม.</div>`+
+    `<div class="band" style="left:${pct(360)};width:${pct(360)};top:30px;background:linear-gradient(90deg,#5b8fd0,#b9cde8);color:#1c2430">บางราย ถึง 24 ชม. →</div>`;
+  $('ticks').innerHTML=[0,60,120,180,270,360,480,600,720].map(m=>
+    `<span style="left:${pct(m)}">${m===270?'4.5':m/60} ชม.</span>`).join('');
+
+  document.querySelectorAll('.f').forEach(c=>c.onclick=()=>c.classList.toggle('on'));
+  render();
+})();
+</script>
+</body>
+</html>

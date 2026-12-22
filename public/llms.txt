@@ -62,9 +62,12 @@ Sahawan Clinic (สหวรรณคลินิก) is a pediatric and neurolo
 - ลุกแล้วหน้ามืด ใจสั่น วูบ: https://www.sahawanclinic.clinic/symptoms/faint
 
 ## เข้าใจโรคด้วยภาพสามมิติ (โดย นพ. สหรัฐ อังศุมาศ ประสาทแพทย์ · ใช้ฟรีในเบราว์เซอร์)
-- หน้ารวม: ไมเกรน · เวียนบ้านหมุน · MS · NMOSD · สมองพื้นฐาน — https://www.sahawanclinic.clinic/understand
+- หน้ารวม: ไมเกรน · เวียนบ้านหมุน · PPPD · สโตรก · MS · NMOSD · สมองพื้นฐาน — https://www.sahawanclinic.clinic/understand
 - ไมเกรน เกิดอะไรขึ้นในสมอง: ระยะบอกเหตุ ออร่า (cortical spreading depolarization) ระบบไทรเจมินัลและ CGRP ระยะฟื้นตัว และตำแหน่งออกฤทธิ์ของยาแต่ละกลุ่ม — https://www.sahawanclinic.clinic/learn/migraine-3d
 - เวียนบ้านหมุนจากหินปูนในหู (BPPV): ตะกอนไหลตามแรงโน้มถ่วงระหว่างทำท่า Epley (ท่อด้านหลัง) Gufoni และ BBQ roll (ท่อด้านข้าง) พร้อมข้อควรระวัง — https://www.sahawanclinic.clinic/learn/bppv-3d
+- สมองขาดเลือด ทุกนาทีมีค่า: เนื้อสมองที่ขาดเลือดขยายตามเวลา ช่วงเวลาการรักษา และ BE FAST — https://www.sahawanclinic.clinic/learn/stroke-time
+- ทำไมยังโคลงเคง ทั้งที่ตรวจปกติ (PPPD): โหมดระวังภัยของสมอง และการชั่งน้ำหนักหู ตา ฝ่าเท้า — https://www.sahawanclinic.clinic/learn/pppd
+- เมืองเส้นประสาท เข้าใจโรค MS: ปลอกไมอีลิน การกำเริบ ปรากฏการณ์ Uhthoff และการซ่อมแซม (สามมิติ) — https://www.sahawanclinic.clinic/learn/ms-nerve
 - สมองสามมิติ: กลีบสมอง โครงสร้างด้านใน ทางเดินประสาท ตำแหน่งรอยโรค MS และ NMOSD — https://www.sahawanclinic.clinic/learn/brain-3d
 - เกณฑ์วินิจฉัย MS ตาม McDonald 2024 ทีละข้อ (5 ตำแหน่งรวมเส้นประสาทตา, CVS, PRL, kFLC) — https://www.sahawanclinic.clinic/learn/brain-3d#mcd
 - เกณฑ์วินิจฉัย NMOSD ปี 2015 (IPND) ทีละข้อ (อาการหลัก 6 แบบ, AQP4-IgG บวก/ไม่บวก) — https://www.sahawanclinic.clinic/learn/brain-3d#nmc
