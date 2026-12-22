@@ -232,17 +232,19 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   const headQ = (pitch, yaw) => new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), pitch * D2R)
     .multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), yaw * D2R));
   const R = 0.62;
-  function ring(uRaw, nRaw) {
+  function ring(uRaw, nRaw, centre) {
     const u = uRaw.clone().normalize(), n = nRaw.clone().normalize(), v = new THREE.Vector3().crossVectors(n, u);
-    const C = u.clone().multiplyScalar(-1.15 * R);
+    const C = centre || u.clone().multiplyScalar(-1.15 * R);
     const P = th => C.clone().addScaledVector(u, R * Math.cos(th * D2R)).addScaledVector(v, R * Math.sin(th * D2R));
     const radial = th => u.clone().multiplyScalar(Math.cos(th * D2R)).addScaledVector(v, Math.sin(th * D2R));
     return { u, v, n, C, P, radial };
   }
-  const POST = ring(V(-0.4, -1, 0.4), V(1, 0, 1));   // posterior canal (LARP plane)
+  // posterior canal (LARP plane): sits BEHIND the utricle and dips below it. th 45 = ampulla (lower front),
+  // 90 = lowest point when upright, 180 = back, 315 = common crus (upper front)
+  const POST = ring(V(-1, 0, 1), V(1, 0, 1), V(0.28, 0.08, -0.5));
   const ANT = ring(V(-0.4, -1, -0.4), V(1, 0, -1));  // anterior canal (RALP plane)
   const LAT = ring(V(-1, 0.2, 0.346), V(0, -0.866, 0.5)); // lateral canal, front end ~30 deg higher than the back when upright
-  const TH_AMP = 30, TH_CRUS = 330;
+  const TH_AMP = 30, TH_CRUS = 330, POST_AMP = 45, POST_CRUS = 315;
 
   // ---------- renderer ----------
   let renderer;
@@ -275,9 +277,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   ear.add(blob(SAC, [0.13, 0.11, 0.12], mats.bone));
   ear.add(tube([UTR.clone().add(V(-0.02, -0.12, 0.1)), SAC], 0.05, mats.bone));
   // canals with ampullae
-  const canalTube = (rg, mat) => ear.add(tube(arcPts(rg, TH_AMP, TH_CRUS), 0.045, mat));
-  canalTube(POST, mats.post); canalTube(ANT, mats.bone); canalTube(LAT, mats.lat);
-  const postAmp = POST.P(TH_AMP), postCrus = POST.P(TH_CRUS);
+  const canalTube = (rg, mat, a = TH_AMP, b = TH_CRUS) => ear.add(tube(arcPts(rg, a, b), 0.045, mat));
+  canalTube(POST, mats.post, POST_AMP, POST_CRUS); canalTube(ANT, mats.bone); canalTube(LAT, mats.lat);
+  const postAmp = POST.P(POST_AMP), postCrus = POST.P(POST_CRUS);
   // anterior: the end nearer the posterior crus joins it (common crus)
   const aEnds = [ANT.P(TH_AMP), ANT.P(TH_CRUS)];
   const antCrus = aEnds[0].distanceTo(postCrus) < aEnds[1].distanceTo(postCrus) ? aEnds[0] : aEnds[1];
@@ -308,7 +310,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   // ---------- canals that can hold loose crystals ----------
   // s = 0 at the ampulla (blocked by the cupula), s = 1 at the opening back into the utricle
   const CANALS = {
-    post: { ring: POST, amp: TH_AMP, exit: TH_CRUS, mat: mats.post, s0: 0.01, path: [postCrus, CRUS, UTR_TOP] },
+    post: { ring: POST, amp: POST_AMP, exit: POST_CRUS, mat: mats.post, s0: 0.155, crusHold: 0.35, path: [postCrus, CRUS, UTR_TOP] },
     lat: { ring: LAT, amp: 0, exit: 0, mat: mats.lat, s0: 0.6, path: [latEnd, latEnd.clone().lerp(UTR, 0.55), UTR.clone().lerp(latEnd, 0.3)] }
   };
   CANALS.lat.amp = latAmp.distanceTo(LAT.P(TH_AMP)) < 1e-6 ? TH_AMP : TH_CRUS;
@@ -316,7 +318,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 
   // ---------- crystals (otoconia) ----------
   const NC = 12;
-  const crystalMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff0c0, emissiveIntensity: 0.6, roughness: 0.3 });
+  const crystalMat = new THREE.MeshStandardMaterial({ color: 0xc8361f, emissive: 0x8f2413, emissiveIntensity: 0.55, roughness: 0.4 });
   const crystals = [];
   const cg = new THREE.IcosahedronGeometry(0.03, 0);
   for (let i = 0; i < NC; i++) {
@@ -372,14 +374,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
           title: 'ตะกอนหินปูนหลุดเข้าท่อครึ่งวงกลม',
           text: 'ในหูชั้นในมีถุงเล็กๆ ที่มีตะกอนหินปูนขนาดจิ๋ว (otoconia) ช่วยรับรู้แรงโน้มถ่วง ถ้าตะกอนหลุดเข้าไปในท่อครึ่งวงกลม ทุกครั้งที่ขยับศีรษะ ตะกอนจะไหลตามแรงโน้มถ่วงและดันของเหลวในท่อ สมองจึงรับรู้ว่ากำลังหมุนทั้งที่อยู่นิ่ง',
           chips: ['เวียนบ้านหมุนแต่ละครั้งไม่ถึง 1 นาที', 'เกิดตอนล้มตัวนอน พลิกตัว เงยหรือก้มหน้า', 'ส่วนใหญ่เกิดที่ท่อด้านหลัง'],
-          meta: 'สาเหตุของเวียนบ้านหมุนจากหูชั้นในที่พบบ่อยที่สุด', cap: 'นั่งตามปกติ ตะกอนตกค้างอยู่ปลายท่อด้านล่าง' },
+          meta: 'สาเหตุของเวียนบ้านหมุนจากหูชั้นในที่พบบ่อยที่สุด', cap: 'นั่งตามปกติ ตะกอนตกค้างอยู่จุดต่ำสุดของท่อ' },
         { key: 'start', dur: 6, pose: ['p', 0, 45], fig: { body: 0, tilt: 0, nose: 0, face: 0.6 }, t: '1. เริ่ม',
           title: 'ขั้นที่ 1 นั่งบนเตียง หันหน้าไปทาง{S} 45 องศา',
           text: 'วางหมอนไว้ให้พอนอนลงแล้วหมอนอยู่ใต้ไหล่ ศีรษะจะได้แหงนไปด้านหลังเล็กน้อย การหันหน้าไปทาง{S} 45 องศาทำให้ท่อด้านหลังของหู{S}อยู่ในแนวเดียวกับทิศที่จะล้มตัวลงนอน',
           chips: ['หันหน้าไปทางหูข้างที่เป็น'], meta: 'เตรียมท่า', cap: 'นั่ง หันหน้าไปทาง{S} 45°' },
         { key: 'hang', dur: 9, pose: ['p', -115, 45], fig: { body: 90, tilt: -25, nose: 90, face: 0.6 }, t: '2. นอนหงาย',
           title: 'ขั้นที่ 2 นอนหงายเร็วๆ ศีรษะห้อยลงเล็กน้อย',
-          text: 'ล้มตัวลงนอนหงายเร็วๆ โดยยังหันหน้าไปทาง{S}อยู่ ศีรษะห้อยต่ำกว่าระดับเตียงเล็กน้อย ตะกอนจะไหลออกจากปลายท่อไปตามแรงโน้มถ่วง ช่วงนี้จะเวียนมาก ตากระตุก เป็นสัญญาณว่าตะกอนกำลังเคลื่อน',
+          text: 'ล้มตัวลงนอนหงายเร็วๆ โดยยังหันหน้าไปทาง{S}อยู่ ศีรษะห้อยต่ำกว่าระดับเตียงเล็กน้อย ตะกอนจะไหลออกจากจุดต่ำสุดของท่อไปตามแรงโน้มถ่วง ช่วงนี้จะเวียนมาก ตากระตุก เป็นสัญญาณว่าตะกอนกำลังเคลื่อน',
           chips: [HOLD], meta: 'ท่าเดียวกับที่แพทย์ใช้ตรวจ (Dix-Hallpike)', cap: 'นอนหงาย ศีรษะห้อย ยังหัน{S} 45°' },
         { key: 'turn', dur: 8, pose: ['p', -115, -45], fig: { body: 90, tilt: -25, nose: 90, face: -0.6 }, t: '3. หันศีรษะ',
           title: 'ขั้นที่ 3 หันศีรษะไปทาง{O} 90 องศา',
@@ -489,6 +491,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
     simT = 0;
     crystals.forEach((c, i) => { c.s = canal.s0 + i * 0.004; c.home = -1; });
   }
+  const crusDown = UTR_TOP.clone().sub(postCrus).normalize();
   const gTmp = new THREE.Vector3(), qInv = new THREE.Quaternion();
   function stepSim(dt) {
     const { q } = headAt(simT);
@@ -496,7 +499,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
     const rg = canal.ring, gu = gTmp.dot(rg.u), gv = gTmp.dot(rg.v), span = canal.exit - canal.amp;
     let rates = 0, n = 0;
     for (const c of crystals) {
-      if (c.home >= 0) { c.home = Math.min(1, c.home + dt * 0.9); continue; }
+      if (c.home >= 0) {
+        // in the common crus the crystals wait until gravity points down toward the utricle (sitting up)
+        const held = canal.crusHold && gTmp.dot(crusDown) < 0.35;
+        c.home = held ? Math.max(c.home, Math.min(canal.crusHold, c.home + dt * 0.9)) : Math.min(1, c.home + dt * 0.9);
+        continue;
+      }
       const th = canal.amp + span * c.s;
       const rate = K * c.k * (-Math.sin(th * D2R) * gu + Math.cos(th * D2R) * gv);
       c.s = Math.max(0.02, c.s + rate / span * dt);
