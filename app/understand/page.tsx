@@ -14,7 +14,7 @@ const pageUrl = "https://www.sahawanclinic.clinic/understand";
 
 const pageTitle = "เข้าใจโรคด้วยภาพสามมิติ";
 const pageDesc =
-  "แบบจำลองสามมิติที่หมุนและแตะดูได้ อธิบายว่าโรคทางระบบประสาทเกิดขึ้นที่ไหนในสมอง ไมเกรน MS NMOSD " +
+  "แบบจำลองสามมิติที่หมุนและแตะดูได้ อธิบายว่าโรคทางระบบประสาทเกิดขึ้นที่ไหนในสมอง ไมเกรน เวียนศีรษะ สโตรก MS NMOSD " +
   "และพื้นฐานสมองกับระบบประสาท ใช้ฟรีในเบราว์เซอร์ โดย นพ. สหรัฐ อังศุมาศ ประสาทแพทย์";
 
 export const metadata: Metadata = {
@@ -80,7 +80,7 @@ export default function UnderstandPage() {
         {diseases3d.map((d, i) => (
           <section key={d.id} id={d.id} className={i % 2 ? "section" : "section alt"} aria-labelledby={`${d.id}-h`}>
             <div className="container ud-row">
-              <a href={d.model} className="ud-shot" aria-label={`เปิดแบบจำลองสามมิติ ${d.menu}`}>
+              <a href={d.model} className="ud-shot" aria-label={`${d.cta ?? "เปิดภาพสามมิติ"} ${d.menu}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={d.image} alt={d.imageAlt} width={600} height={352} loading={i ? "lazy" : "eager"} decoding="async" />
               </a>
@@ -95,7 +95,7 @@ export default function UnderstandPage() {
                 </ul>
                 <div className="card-actions">
                   <a href={d.model} className="btn btn-dark big">
-                    เปิดภาพสามมิติ
+                    {d.cta ?? "เปิดภาพสามมิติ"}
                   </a>
                   {d.related.map((r) => (
                     <a key={r.href} href={r.href} className="btn btn-outline">
