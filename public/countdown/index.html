@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thailand 2027 New Year Countdown — Hardtech Phonk Drop</title>
+  <style>
+    :root {
+      --bg: #06060b;
+      --surface: #0e0e17;
+      --surface-2: #151524;
+      --border: rgba(255, 255, 255, 0.1);
+      --ink: #f4f6fb;
+      --muted: #8b92a8;
+      --neon-pink: #ff1e6b;
+      --neon-cyan: #00f0ff;
+      --neon-purple: #9d4edd;
+      --radius: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    /* Ambient background canvas */
+    #viz-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(14, 14, 23, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+    }
+
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 12px var(--neon-cyan);
+      animation: pulse 1.6s infinite;
+    }
+
+    body.drop-active .pulse-dot {
+      background: var(--neon-pink);
+      box-shadow: 0 0 16px var(--neon-pink);
+      animation: pulse 0.42s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .bkk-clock {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bkk-clock strong {
+      color: var(--ink);
+    }
+
+    /* Main Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 0 24px;
+      gap: 28px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      color: var(--neon-cyan);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    body.drop-active .eyebrow {
+      background: rgba(255, 30, 107, 0.14);
+      border-color: rgba(255, 30, 107, 0.55);
+      color: var(--neon-pink);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(2.1rem, 6vw, 4.4rem);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #ffffff 20%, #b8c4e0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    body.drop-active .hero-title {
+      background: linear-gradient(90deg, var(--neon-cyan), #ffffff, var(--neon-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 36px rgba(255, 30, 107, 0.35);
+      animation: glitchPop 0.42s ease-in-out infinite alternate;
+    }
+
+    @keyframes glitchPop {
+      0% { transform: scale(1); filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.35)); }
+      100% { transform: scale(1.025); filter: drop-shadow(0 0 24px rgba(255, 30, 107, 0.65)); }
+    }
+
+    .hero-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(0.95rem, 2vw, 1.15rem);
+      max-width: 560px;
+    }
+
+    body.drop-active .hero-sub {
+      color: #e2e8f5;
+      font-weight: 600;
+    }
+
+    /* Countdown Grid */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(72px, 168px));
+      gap: 14px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    @media (max-width: 540px) {
+      .countdown-grid {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+        gap: 10px;
+      }
+    }
+
+    .time-card {
+      background: rgba(14, 14, 23, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 12px 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    body.drop-active .time-card {
+      border-color: rgba(255, 30, 107, 0.55);
+      box-shadow: 0 0 28px rgba(255, 30, 107, 0.22), inset 0 0 18px rgba(0, 240, 255, 0.08);
+    }
+
+    .time-val {
+      font-family: var(--font-mono);
+      font-size: clamp(2.1rem, 6vw, 4rem);
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    body.drop-active .time-val {
+      color: var(--neon-cyan);
+      text-shadow: 0 0 18px rgba(0, 240, 255, 0.55);
+    }
+
+    .time-label {
+      margin-top: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px 20px;
+      background: rgba(14, 14, 23, 0.82);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--neon-cyan);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--neon-pink), #c9184a);
+      color: #ffffff;
+      box-shadow: 0 4px 18px rgba(255, 30, 107, 0.35);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 24px rgba(255, 30, 107, 0.55);
+    }
+
+    .btn-cyan {
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--neon-cyan);
+      border-color: rgba(0, 240, 255, 0.4);
+    }
+
+    .btn-cyan:hover {
+      background: rgba(0, 240, 255, 0.2);
+    }
+
+    .btn-cyan.armed {
+      background: rgba(0, 240, 255, 0.22);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.25);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .volume-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .volume-wrap input[type="range"] {
+      width: 90px;
+      accent-color: var(--neon-pink);
+      cursor: pointer;
+    }
+
+    .track-select {
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    .track-select:focus-visible {
+      outline: 2px solid var(--neon-cyan);
+      outline-offset: 2px;
+    }
+
+    /* Music Status Bar (shown during drop) */
+    .track-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: rgba(255, 30, 107, 0.12);
+      border: 1px solid rgba(255, 30, 107, 0.45);
+      width: 100%;
+      max-width: 720px;
+      font-size: 0.88rem;
+    }
+
+    body.drop-active .track-bar,
+    .track-bar.playing {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .track-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 16px;
+    }
+
+    .eq-bars span {
+      width: 3px;
+      background: var(--neon-cyan);
+      border-radius: 2px;
+      animation: eq 0.42s ease-in-out infinite alternate;
+    }
+
+    .eq-bars span:nth-child(2) { animation-delay: 0.12s; background: var(--neon-pink); }
+    .eq-bars span:nth-child(3) { animation-delay: 0.24s; }
+    .eq-bars span:nth-child(4) { animation-delay: 0.08s; background: var(--neon-pink); }
+
+    @keyframes eq {
+      from { height: 4px; }
+      to { height: 16px; }
+    }
+
+    .track-bar.paused .eq-bars span {
+      animation: none;
+      height: 4px;
+    }
+
+    .bpm-tag {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.45);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="viz-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="pulse-dot"></span>
+        <span>Thailand 2027 Countdown</span>
+      </div>
+      <div class="bkk-clock">
+        Bangkok (ICT UTC+7): <strong id="bkk-time">--:--:--</strong>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="eyebrow" id="status-pill">TARGET: 01 JAN 2027 • 00:00:00 ICT</div>
+
+      <h1 class="hero-title" id="hero-title">COUNTDOWN TO 2027</h1>
+      <p class="hero-sub" id="hero-sub">
+        Counting down to midnight in Thailand. Arm audio to automatically unleash the Hardtech Phonk drop at 00:00:00.
+      </p>
+
+      <section class="countdown-grid" aria-label="New Year 2027 Countdown">
+        <div class="time-card">
+          <div class="time-val" id="cd-days">000</div>
+          <div class="time-label">Days</div>
+        </div>
+        <div class="time-card">
+          <div class="time-val" id="cd-hours">00</div>
+          <div class="time-label">Hours</div>
+        </div>
+        <div class="time-card">
+          <div class="time-val" id="cd-mins">00</div>
+          <div class="time-label">Minutes</div>
+        </div>
+        <div class="time-card">
+          <div class="time-val" id="cd-secs">00</div>
+          <div class="time-label">Seconds</div>
+        </div>
+      </section>
+
+      <div class="track-bar" id="track-bar">
+        <div class="track-meta">
+          <div class="eq-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <span id="track-title">NOW PLAYING: NEON DRIFT 2027 — OPEN-SOURCE PHONK</span>
+        </div>
+        <span class="bpm-tag" id="track-badge">135 BPM • CC0 ROYALTY-FREE</span>
+      </div>
+
+      <div class="controls-panel">
+        <button type="button" class="btn btn-cyan" id="btn-arm">
+          Arm Audio for Midnight
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-test-drop">
+          Trigger 00:00 Drop Now
+        </button>
+        <button type="button" class="btn btn-secondary" id="btn-stop">
+          Play Song
+        </button>
+        <select id="track-select" class="track-select" aria-label="Select Phonk Song">
+          <option value="neon_drift" selected>Neon Drift 2027 (CC0 Phonk • 135 BPM)</option>
+          <option value="bangkok_hardtech">Bangkok 2027 (Hardtech Phonk • 142 BPM)</option>
+        </select>
+        <label class="volume-wrap">
+          <span>Vol</span>
+          <input type="range" id="vol-slider" min="0" max="2" step="0.05" value="1.4" aria-label="Volume" />
+        </label>
+        <label class="volume-wrap">
+          <span>Fireworks</span>
+          <input type="range" id="fw-slider" min="0" max="20" step="1" value="8" aria-label="Fireworks count" />
+          <strong id="fw-val" style="color:var(--ink);font-family:var(--font-mono);min-width:2ch;text-align:right;">8</strong>
+        </label>
+      </div>
+    </main>
+
+    <footer class="footer-note">
+      Synced to Asia/Bangkok (UTC+7) • Built-in Web Audio Hardtech Phonk Synthesizer
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      // Target: Jan 1, 2027 00:00:00 Thailand Time (UTC+7)
+      const TARGET_UTC_MS = Date.parse('2027-01-01T00:00:00+07:00');
+
+      const elDays = document.getElementById('cd-days');
+      const elHours = document.getElementById('cd-hours');
+      const elMins = document.getElementById('cd-mins');
+      const elSecs = document.getElementById('cd-secs');
+      const elBkkTime = document.getElementById('bkk-time');
+      const elStatusPill = document.getElementById('status-pill');
+      const elHeroTitle = document.getElementById('hero-title');
+      const elHeroSub = document.getElementById('hero-sub');
+      const btnArm = document.getElementById('btn-arm');
+      const btnTestDrop = document.getElementById('btn-test-drop');
+      const btnStop = document.getElementById('btn-stop');
+      const volSlider = document.getElementById('vol-slider');
+      const fwSlider = document.getElementById('fw-slider');
+      const fwVal = document.getElementById('fw-val');
+      const trackBar = document.getElementById('track-bar');
+      const trackSelect = document.getElementById('track-select');
+      const trackTitle = document.getElementById('track-title');
+      const trackBadge = document.getElementById('track-badge');
+
+      let isTestMode = false;
+      let hasDroppedNaturally = false;
+      let audioArmed = false;
+      let fireworksSetting = parseInt(fwSlider.value, 10);
+
+      // =========================================================
+      // WEB AUDIO API — HARDTECH PHONK SYNTHESIZER (142 BPM)
+      // =========================================================
+      let audioCtx = null;
+      let masterGain = null;
+      let analyser = null;
+      let isPlaying = false;
+      let schedulerTimer = null;
+      let nextNoteTime = 0;
+      let currentStep = 0;
+      let kickFlash = 0;
+
+      const TRACKS = {
+        neon_drift: {
+          title: 'NOW PLAYING: NEON DRIFT 2027 — OPEN-SOURCE PHONK',
+          badge: '135 BPM • CC0 ROYALTY-FREE',
+          bpm: 135,
+          // 64-step Drift Phonk cowbell melody in G minor (G5=784, A5=880, Bb5=932.3, C6=1046.5, D6=1174.7, F5=698.5)
+          cowbell: [
+            784.0, 0, 784.0, 932.3,  1046.5, 0, 932.3, 0,
+            784.0, 0, 698.5, 0,      784.0, 932.3, 784.0, 0,
+            1174.7, 0, 1174.7, 1046.5, 932.3, 0, 784.0, 0,
+            932.3, 0, 784.0, 698.5,  587.3, 0, 698.5, 0,
+            784.0, 784.0, 0, 932.3,  1174.7, 0, 1046.5, 932.3,
+            784.0, 0, 932.3, 0,      1046.5, 932.3, 784.0, 0,
+            1174.7, 0, 1046.5, 932.3, 784.0, 0, 698.5, 0,
+            784.0, 0, 698.5, 587.3,  523.3, 0, 587.3, 0
+          ],
+          // Heavy 808 drift bass (G1=49.0, Eb1=38.89, F1=43.65, D1=36.71)
+          bass: [
+            49.0, 0, 0, 49.0,   0, 0, 49.0, 0,
+            38.89, 0, 0, 38.89, 43.65, 0, 43.65, 0,
+            49.0, 0, 49.0, 0,   0, 58.27, 49.0, 0,
+            38.89, 0, 38.89, 0, 36.71, 0, 43.65, 0
+          ],
+          padRoot: 196.0, // G3 dark pad
+          fourOnFloor: false
+        },
+        bangkok_hardtech: {
+          title: 'NOW PLAYING: BANGKOK 2027 — HARDTECH PHONK',
+          badge: '142 BPM • CC0 ROYALTY-FREE',
+          bpm: 142,
+          cowbell: [
+            740.0, 0, 740.0, 0,   880.0, 0, 740.0, 659.3,
+            740.0, 0, 987.8, 0,   880.0, 740.0, 659.3, 0,
+            740.0, 0, 740.0, 880.0, 1108.7, 0, 987.8, 0,
+            880.0, 0, 740.0, 659.3, 587.3, 0, 659.3, 0
+          ],
+          bass: [
+            46.25, 0, 46.25, 0,   46.25, 0, 0, 46.25,
+            36.71, 0, 36.71, 0,   41.20, 0, 41.20, 0,
+            46.25, 0, 46.25, 0,   46.25, 0, 55.00, 0,
+            36.71, 0, 36.71, 0,   34.65, 0, 41.20, 0
+          ],
+          padRoot: 0,
+          fourOnFloor: true
+        }
+      };
+
+      let activeTrackKey = trackSelect.value;
+      function getActiveTrack() {
+        return TRACKS[activeTrackKey] || TRACKS.neon_drift;
+      }
+
+      function makeDistortionCurve(amount) {
+        const samples = 44100;
+        const curve = new Float32Array(samples);
+        const deg = Math.PI / 180;
+        for (let i = 0; i < samples; i++) {
+          const x = (i * 2) / samples - 1;
+          curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+        }
+        return curve;
+      }
+
+      let distCurveHeavy = null;
+      let distCurveMid = null;
+      let noiseBuffer = null;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = parseFloat(volSlider.value);
+
+          // Soft limiter/compressor + makeup gain for loud, punchy hardtech output
+          const comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.value = -6;
+          comp.knee.value = 6;
+          comp.ratio.value = 4;
+          comp.attack.value = 0.002;
+          comp.release.value = 0.1;
+
+          const makeupGain = audioCtx.createGain();
+          makeupGain.gain.value = 1.6;
+
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.8;
+
+          masterGain.connect(comp);
+          comp.connect(makeupGain);
+          makeupGain.connect(analyser);
+          analyser.connect(audioCtx.destination);
+
+          distCurveHeavy = makeDistortionCurve(140);
+          distCurveMid = makeDistortionCurve(45);
+
+          // White noise buffer for snares and hi-hats
+          const bufferSize = audioCtx.sampleRate * 0.5;
+          noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        audioArmed = true;
+        btnArm.textContent = 'Audio Armed ✓';
+        btnArm.classList.add('armed');
+      }
+
+      function playHardtechKick(time) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const shaper = audioCtx.createWaveShaper();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(165, time);
+        osc.frequency.exponentialRampToValueAtTime(42, time + 0.065);
+        osc.frequency.exponentialRampToValueAtTime(28, time + 0.24);
+
+        gain.gain.setValueAtTime(1.25, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.28);
+
+        shaper.curve = distCurveHeavy;
+        shaper.oversample = '2x';
+
+        osc.connect(shaper);
+        shaper.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(time);
+        osc.stop(time + 0.29);
+
+        // Trigger visual kick flash
+        const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+        setTimeout(() => { kickFlash = 1.0; }, delayMs);
+      }
+
+      function playPhonkCowbell(time, freq) {
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const shaper = audioCtx.createWaveShaper();
+        const gain = audioCtx.createGain();
+
+        // Classic 808 cowbell ratio (~1.48)
+        osc1.type = 'square';
+        osc2.type = 'square';
+        osc1.frequency.setValueAtTime(freq, time);
+        osc2.frequency.setValueAtTime(freq * 1.485, time);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(freq * 1.3, time);
+        filter.Q.value = 2.4;
+
+        shaper.curve = distCurveMid;
+
+        gain.gain.setValueAtTime(0.36, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.19);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(shaper);
+        shaper.connect(gain);
+        gain.connect(masterGain);
+
+        osc1.start(time);
+        osc2.start(time);
+        osc1.stop(time + 0.2);
+        osc2.stop(time + 0.2);
+      }
+
+      function playSubBass(time, freq) {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const shaper = audioCtx.createWaveShaper();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, time);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(220, time);
+
+        shaper.curve = distCurveMid;
+
+        gain.gain.setValueAtTime(0.45, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
+
+        osc.connect(filter);
+        filter.connect(shaper);
+        shaper.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(time);
+        osc.stop(time + 0.23);
+      }
+
+      function playSnare(time) {
+        // Noise burst
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 1200;
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(0.48, time);
+        nGain.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+
+        noise.connect(hp);
+        hp.connect(nGain);
+        nGain.connect(masterGain);
+        noise.start(time);
+        noise.stop(time + 0.17);
+
+        // Snare body
+        const osc = audioCtx.createOscillator();
+        const oGain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(210, time);
+        osc.frequency.exponentialRampToValueAtTime(95, time + 0.08);
+        oGain.gain.setValueAtTime(0.35, time);
+        oGain.gain.exponentialRampToValueAtTime(0.001, time + 0.09);
+
+        osc.connect(oGain);
+        oGain.connect(masterGain);
+        osc.start(time);
+        osc.stop(time + 0.1);
+      }
+
+      function playHiHat(time, accent) {
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 7200;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(accent ? 0.2 : 0.1, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + (accent ? 0.07 : 0.035));
+
+        noise.connect(hp);
+        hp.connect(gain);
+        gain.connect(masterGain);
+        noise.start(time);
+        noise.stop(time + 0.08);
+      }
+
+      function playDarkPad(time, rootFreq) {
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc1.type = 'sawtooth';
+        osc2.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(rootFreq, time);
+        osc2.frequency.setValueAtTime(rootFreq * 1.1892, time); // minor third
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(620, time);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(0.09, time + 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 1.6);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        osc1.start(time);
+        osc2.start(time);
+        osc1.stop(time + 1.65);
+        osc2.stop(time + 1.65);
+      }
+
+      function scheduleStep(step, time) {
+        const track = getActiveTrack();
+        const cowStep = step % track.cowbell.length;
+        const bassStep = step % track.bass.length;
+        const step32 = step % 32;
+        const step16 = step % 16;
+
+        // Kick pattern: 4-on-the-floor for Hardtech, syncopated drift groove for Neon Drift
+        if (track.fourOnFloor) {
+          if (step16 % 4 === 0 || step32 === 30) {
+            playHardtechKick(time);
+          }
+        } else {
+          if (step16 === 0 || step16 === 3 || step16 === 6 || step16 === 10 || step32 === 30) {
+            playHardtechKick(time);
+          }
+        }
+
+        // Crisp snare/clap on beats 2 and 4
+        if (step16 === 4 || step16 === 12) {
+          playSnare(time);
+        }
+
+        // Rolling trap/phonk hi-hats
+        if (step16 % 2 === 0 || step16 === 11 || step16 === 13 || step16 === 15) {
+          playHiHat(time, step16 % 4 === 2);
+        }
+
+        // Distorted 808 cowbell melody
+        const cowFreq = track.cowbell[cowStep];
+        if (cowFreq > 0) {
+          playPhonkCowbell(time, cowFreq);
+        }
+
+        // Heavy sub-bass
+        const bassFreq = track.bass[bassStep];
+        if (bassFreq > 0) {
+          playSubBass(time, bassFreq);
+        }
+
+        // Dark atmospheric pad on bar 1 for Drift Phonk
+        if (track.padRoot > 0 && step32 === 0) {
+          playDarkPad(time, track.padRoot);
+        }
+      }
+
+      function scheduler() {
+        const track = getActiveTrack();
+        const secondsPer16th = (60 / track.bpm) / 4;
+        while (nextNoteTime < audioCtx.currentTime + 0.12) {
+          scheduleStep(currentStep, nextNoteTime);
+          nextNoteTime += secondsPer16th;
+          currentStep++;
+        }
+      }
+
+      function syncTrackUI() {
+        const track = getActiveTrack();
+        trackTitle.textContent = track.title;
+        trackBadge.textContent = track.badge;
+      }
+
+      function startPhonk() {
+        initAudio();
+        syncTrackUI();
+        if (isPlaying) return;
+        isPlaying = true;
+        currentStep = 0;
+        nextNoteTime = audioCtx.currentTime + 0.05;
+        schedulerTimer = setInterval(scheduler, 25);
+        trackBar.classList.add('playing');
+        trackBar.classList.remove('paused');
+        btnStop.textContent = 'Stop Music';
+      }
+
+      function stopPhonk() {
+        if (!isPlaying) return;
+        isPlaying = false;
+        clearInterval(schedulerTimer);
+        schedulerTimer = null;
+        trackBar.classList.add('paused');
+        btnStop.textContent = 'Play Song';
+      }
+
+      // =========================================================
+      // COUNTDOWN & DROP STATE
+      // =========================================================
+      function enterDropUI() {
+        document.body.classList.add('drop-active');
+        elStatusPill.textContent = 'THAILAND 2027 • 00:00:00 DROP ACTIVE';
+        elHeroTitle.textContent = 'HAPPY NEW YEAR 2027';
+        elHeroSub.textContent = 'สวัสดีปีใหม่ 2570! Welcome to 2027 in Thailand — Hardtech Phonk mode engaged.';
+        elDays.textContent = '000';
+        elHours.textContent = '00';
+        elMins.textContent = '00';
+        elSecs.textContent = '00';
+        startPhonk();
+      }
+
+      function exitTestDropUI() {
+        isTestMode = false;
+        stopPhonk();
+        document.body.classList.remove('drop-active');
+        rockets.length = 0;
+        sparks.length = 0;
+        elStatusPill.textContent = 'TARGET: 01 JAN 2027 • 00:00:00 ICT';
+        elHeroTitle.textContent = 'COUNTDOWN TO 2027';
+        elHeroSub.textContent = 'Counting down to midnight in Thailand. Arm audio to automatically unleash the Hardtech Phonk drop at 00:00:00.';
+        btnTestDrop.textContent = 'Trigger 00:00 Drop Now';
+        updateClock();
+      }
+
+      function pad(n, len = 2) {
+        return String(Math.max(0, n)).padStart(len, '0');
+      }
+
+      const bkkFormatter = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Bangkok',
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+
+      function updateClock() {
+        const now = Date.now();
+        elBkkTime.textContent = bkkFormatter.format(new Date(now));
+
+        if (isTestMode) return;
+
+        const diff = TARGET_UTC_MS - now;
+        if (diff <= 0) {
+          if (!hasDroppedNaturally) {
+            hasDroppedNaturally = true;
+            enterDropUI();
+          }
+          return;
+        }
+
+        const totalSec = Math.floor(diff / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+
+        elDays.textContent = pad(days, days >= 100 ? 3 : 2);
+        elHours.textContent = pad(hours);
+        elMins.textContent = pad(mins);
+        elSecs.textContent = pad(secs);
+      }
+
+      // =========================================================
+      // REACTIVE HARDTECH VISUALIZER CANVAS
+      // =========================================================
+      const canvas = document.getElementById('viz-canvas');
+      const ctx = canvas.getContext('2d');
+      let W = 0, H = 0;
+
+      function resizeCanvas() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      const freqData = new Uint8Array(128);
+      const FW_COLORS = ['#ff1e6b', '#00f0ff', '#ffd166', '#9d4edd', '#ffffff', '#38ff9c'];
+      const rockets = [];
+      const sparks = [];
+      let fwSpawnAcc = 0;
+
+      function spawnRocket() {
+        const x = W * (0.12 + Math.random() * 0.76);
+        const targetY = H * (0.12 + Math.random() * 0.42);
+        const color = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+        rockets.push({
+          x,
+          y: H + 8,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: -(9 + Math.random() * 4.5),
+          targetY,
+          color
+        });
+      }
+
+      function burstFirework(x, y, color) {
+        const count = 36 + Math.floor(Math.random() * 24);
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+          const speed = 1.6 + Math.random() * 5.2;
+          sparks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.014 + Math.random() * 0.016,
+            size: 1.8 + Math.random() * 2,
+            color: Math.random() < 0.2 ? '#ffffff' : color
+          });
+        }
+      }
+
+      function updateAndDrawFireworks(isDrop) {
+        if (isDrop && fireworksSetting > 0) {
+          // Spawn rate scales directly with fireworksSetting (rockets per ~second)
+          fwSpawnAcc += fireworksSetting / 60;
+          while (fwSpawnAcc >= 1) {
+            fwSpawnAcc -= 1;
+            if (rockets.length < fireworksSetting * 2) {
+              spawnRocket();
+            }
+          }
+        } else {
+          fwSpawnAcc = 0;
+        }
+
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vy += 0.12;
+
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = r.color;
+          ctx.fill();
+
+          if (r.y <= r.targetY || r.vy >= -1.5) {
+            burstFirework(r.x, r.y, r.color);
+            rockets.splice(i, 1);
+          }
+        }
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vx *= 0.985;
+          s.vy = s.vy * 0.985 + 0.07;
+          s.alpha -= s.decay;
+
+          if (s.alpha <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+
+          ctx.globalAlpha = Math.max(0, s.alpha);
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fillStyle = s.color;
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function renderViz() {
+        requestAnimationFrame(renderViz);
+        const isDrop = document.body.classList.contains('drop-active');
+
+        ctx.fillStyle = isDrop
+          ? 'rgba(6, 6, 11, 0.28)'
+          : 'rgba(6, 6, 11, 0.45)';
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle cyber grid
+        ctx.strokeStyle = isDrop
+          ? `rgba(255, 30, 107, ${0.06 + kickFlash * 0.14})`
+          : 'rgba(0, 240, 255, 0.04)';
+        ctx.lineWidth = 1;
+        const gridSize = 48;
+        for (let x = 0; x < W; x += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, H);
+          ctx.stroke();
+        }
+        for (let y = 0; y < H; y += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          ctx.stroke();
+        }
+
+        if (analyser && isPlaying) {
+          analyser.getByteFrequencyData(freqData);
+          const barCount = 48;
+          const barW = W / barCount;
+
+          for (let i = 0; i < barCount; i++) {
+            const v = freqData[i] / 255;
+            const barH = v * H * 0.42;
+            const x = i * barW;
+            const grad = ctx.createLinearGradient(0, H, 0, H - barH);
+            grad.addColorStop(0, 'rgba(255, 30, 107, 0.85)');
+            grad.addColorStop(1, 'rgba(0, 240, 255, 0.85)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(x + 2, H - barH, Math.max(2, barW - 4), barH);
+          }
+
+          // Center bass pulse ring
+          if (kickFlash > 0.02) {
+            const r = Math.min(W, H) * (0.18 + (1 - kickFlash) * 0.25);
+            ctx.beginPath();
+            ctx.arc(W / 2, H / 2, r, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(0, 240, 255, ${kickFlash * 0.45})`;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+        }
+
+        updateAndDrawFireworks(isDrop);
+        kickFlash *= 0.88;
+      }
+      renderViz();
+
+      // =========================================================
+      // UI EVENTS
+      // =========================================================
+      btnArm.addEventListener('click', () => {
+        initAudio();
+      });
+
+      btnTestDrop.addEventListener('click', () => {
+        if (!isTestMode) {
+          isTestMode = true;
+          btnTestDrop.textContent = 'Back to Live Countdown';
+          enterDropUI();
+        } else {
+          exitTestDropUI();
+        }
+      });
+
+      btnStop.addEventListener('click', () => {
+        if (isPlaying) {
+          stopPhonk();
+        } else {
+          startPhonk();
+        }
+      });
+
+      volSlider.addEventListener('input', () => {
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(parseFloat(volSlider.value), audioCtx.currentTime, 0.02);
+        }
+      });
+
+      fwSlider.addEventListener('input', () => {
+        fireworksSetting = parseInt(fwSlider.value, 10);
+        fwVal.textContent = String(fireworksSetting);
+      });
+
+      trackSelect.addEventListener('change', () => {
+        activeTrackKey = trackSelect.value;
+        syncTrackUI();
+        if (isPlaying) {
+          currentStep = 0;
+        }
+      });
+
+      // Attempt to start song immediately; if browser blocks autoplay, start on first user gesture
+      function tryAutoStart() {
+        if (!isPlaying) {
+          startPhonk();
+        }
+        if (audioCtx && audioCtx.state === 'running') {
+          window.removeEventListener('pointerdown', tryAutoStart);
+          window.removeEventListener('keydown', tryAutoStart);
+        }
+      }
+      window.addEventListener('pointerdown', tryAutoStart);
+      window.addEventListener('keydown', tryAutoStart);
+      try {
+        startPhonk();
+      } catch (_) {}
+
+      updateClock();
+      setInterval(updateClock, 250);
+    })();
+  </script>
+</body>
+</html>

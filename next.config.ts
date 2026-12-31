@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/fnd-book", destination: "/fnd-book/index.html" },
       { source: "/fnd-book.html", destination: "/fnd-book/index.html" },
+      { source: "/countdown", destination: "/countdown/index.html" },
       { source: "/cyber", destination: "/cyber/index.html" },
       { source: "/cyber/foundations", destination: "/cyber/foundations.html" },
       { source: "/cyber/systems-networks", destination: "/cyber/systems-networks.html" },
