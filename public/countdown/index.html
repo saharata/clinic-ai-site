@@ -612,7 +612,10 @@
       function initAudio() {
         if (!audioCtx) {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          // iPhone: play even when the ring/silent switch is on silent
+          try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
           audioCtx = new AudioContextClass();
+          audioCtx.onstatechange = syncAudioUI;
 
           masterGain = audioCtx.createGain();
           masterGain.gain.value = parseFloat(volSlider.value);
@@ -648,12 +651,29 @@
             data[i] = Math.random() * 2 - 1;
           }
         }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
+        unlockAudio();
+        syncAudioUI();
+      }
+
+      function isAudible() {
+        return !!audioCtx && audioCtx.state === 'running';
+      }
+
+      function unlockAudio() {
+        if (audioCtx && !isAudible()) {
+          audioCtx.resume().then(syncAudioUI, () => {});
         }
-        audioArmed = true;
-        btnArm.textContent = 'Audio Armed ✓';
-        btnArm.classList.add('armed');
+      }
+
+      // Buttons and track bar show what the browser is really doing:
+      // audio stays blocked until the visitor taps, clicks or presses a key.
+      function syncAudioUI() {
+        audioArmed = isAudible();
+        btnArm.textContent = audioArmed ? 'Audio Armed ✓' : '🔊 Tap for Sound';
+        btnArm.classList.toggle('armed', audioArmed);
+        btnStop.textContent = isPlaying && audioArmed ? 'Stop Music' : 'Play Song';
+        trackBar.classList.toggle('paused', !(isPlaying && audioArmed));
+        syncTrackUI();
       }
 
       function playHardtechKick(time) {
@@ -880,7 +900,9 @@
 
       function syncTrackUI() {
         const track = getActiveTrack();
-        trackTitle.textContent = track.title;
+        trackTitle.textContent = isPlaying && !isAudible()
+          ? '🔊 TAP ANYWHERE FOR SOUND'
+          : track.title;
         trackBadge.textContent = track.badge;
       }
 
@@ -893,8 +915,7 @@
         nextNoteTime = audioCtx.currentTime + 0.05;
         schedulerTimer = setInterval(scheduler, 25);
         trackBar.classList.add('playing');
-        trackBar.classList.remove('paused');
-        btnStop.textContent = 'Stop Music';
+        syncAudioUI();
       }
 
       function stopPhonk() {
@@ -902,8 +923,7 @@
         isPlaying = false;
         clearInterval(schedulerTimer);
         schedulerTimer = null;
-        trackBar.classList.add('paused');
-        btnStop.textContent = 'Play Song';
+        syncAudioUI();
       }
 
       // =========================================================
@@ -1159,7 +1179,7 @@
       });
 
       btnStop.addEventListener('click', () => {
-        if (isPlaying) {
+        if (isPlaying && isAudible()) {
           stopPhonk();
         } else {
           startPhonk();
@@ -1185,18 +1205,15 @@
         }
       });
 
-      // Attempt to start song immediately; if browser blocks autoplay, start on first user gesture
-      function tryAutoStart() {
-        if (!isPlaying) {
-          startPhonk();
-        }
-        if (audioCtx && audioCtx.state === 'running') {
-          window.removeEventListener('pointerdown', tryAutoStart);
-          window.removeEventListener('keydown', tryAutoStart);
-        }
+      // Start the song immediately; if the browser blocks autoplay, the first tap,
+      // click or key press anywhere unblocks it (touch screens only count the release).
+      function onGesture(e) {
+        if (e.target instanceof Element && e.target.closest('#btn-stop')) return; // has its own handler
+        unlockAudio();
       }
-      window.addEventListener('pointerdown', tryAutoStart);
-      window.addEventListener('keydown', tryAutoStart);
+      ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach((type) => {
+        window.addEventListener(type, onGesture, { passive: true });
+      });
       try {
         startPhonk();
       } catch (_) {}
